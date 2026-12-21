@@ -1,0 +1,29 @@
+:root { --g:#0f6b4a; --bg:#f5f7f6; --line:#dfe5e2; --red:#b3261e; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, "Noto Nastaliq Urdu", "Noto Naskh Arabic", sans-serif; background:var(--bg); color:#1b2b24; }
+a { color:var(--g); }
+header { background:var(--g); color:#fff; padding:.6rem 1rem; display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
+header a, header button { color:#fff; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; padding:.3rem 0; }
+header .brand { font-weight:700; margin-inline-end:auto; }
+main { max-width:900px; margin:0 auto; padding:1rem; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:1rem; margin-bottom:1rem; }
+h1 { font-size:1.4rem; margin:.2rem 0 1rem; }
+input, select, button.btn, textarea { font:inherit; padding:.6rem .7rem; border:1px solid var(--line); border-radius:8px; background:#fff; max-width:100%; }
+button.btn { background:var(--g); color:#fff; border-color:var(--g); cursor:pointer; }
+button.btn.danger { background:var(--red); border-color:var(--red); }
+button.btn.sm { padding:.3rem .6rem; }
+form.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:end; }
+form.row label { display:flex; flex-direction:column; font-size:.85rem; gap:.2rem; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:start; padding:.5rem .4rem; border-bottom:1px solid var(--line); }
+.table-wrap { overflow-x:auto; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.8rem; }
+.stat b { font-size:1.8rem; display:block; }
+.seg { display:flex; gap:.3rem; flex-wrap:wrap; }
+.seg label { border:1px solid var(--line); border-radius:8px; padding:.4rem .7rem; cursor:pointer; }
+.seg input { display:none; }
+.seg label:has(input:checked) { background:var(--g); color:#fff; border-color:var(--g); }
+.seg label:has(input[value=absent]:checked) { background:var(--red); border-color:var(--red); }
+.err { color:var(--red); }
+.ok { color:var(--g); }
+.muted { color:#6b7a73; font-size:.85rem; }
