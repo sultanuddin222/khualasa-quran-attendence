@@ -20,7 +20,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       <h1>{ev.name} <span className="muted">{ev.date} → {ev.end_date}</span></h1>
       <div className="card">
         <p><b>{(assigned || []).length}</b> Ahbab assigned</p>
-        {ev.time && <p>Time: {ev.time}</p>}
+        {(ev.start_time || ev.end_time) && <p>Timings: {ev.start_time?.slice(0, 5) || "—"} to {ev.end_time?.slice(0, 5) || "—"}</p>}
         {ev.location && <p>Location: {ev.location}</p>}
         {ev.speaker && <p>Speaker: {ev.speaker}</p>}
         {ev.description && <p>{ev.description}</p>}

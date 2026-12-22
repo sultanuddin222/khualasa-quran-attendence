@@ -20,7 +20,8 @@ create table if not exists events (
   end_date date not null default current_date,
   location text,
   speaker text,
-  time text,
+  start_time time,
+  end_time time,
   description text,
   notes text,
   created_at timestamptz not null default now()

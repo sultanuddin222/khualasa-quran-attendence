@@ -56,7 +56,7 @@ function eventFields(fd: FormData) {
   if (end < start) end = start;
   return {
     name: String(fd.get("name") || "").trim(), date: start, end_date: end,
-    location: t("location"), speaker: t("speaker"), time: t("time"), description: t("description"), notes: t("notes"),
+    location: t("location"), speaker: t("speaker"), start_time: t("start_time"), end_time: t("end_time"), description: t("description"), notes: t("notes"),
   };
 }
 
