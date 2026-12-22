@@ -27,3 +27,10 @@ th, td { text-align:start; padding:.5rem .4rem; border-bottom:1px solid var(--li
 .err { color:var(--red); }
 .ok { color:var(--g); }
 .muted { color:#6b7a73; font-size:.85rem; }
+.sticky { position:sticky; top:0; background:var(--bg); padding:.5rem 0; z-index:5; }
+.sticky input { font-size:1rem; }
+.arow { display:flex; width:100%; justify-content:space-between; align-items:center; gap:.5rem; text-align:start; font:inherit; background:#fff; border:0; border-bottom:1px solid var(--line); padding:.9rem 1rem; cursor:pointer; min-height:56px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.arow .nm { font-weight:600; }
+.arow .tick { border:2px solid var(--line); border-radius:999px; padding:.35rem .9rem; color:#6b7a73; white-space:nowrap; }
+.arow.on { background:#e8f5ee; }
+.arow.on .tick { background:var(--g); border-color:var(--g); color:#fff; }

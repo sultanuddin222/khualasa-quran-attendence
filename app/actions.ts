@@ -5,7 +5,7 @@ import { timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
 import { FIELDS } from "@/lib/fields";
-import { STATUSES, today } from "@/lib/util";
+import { today } from "@/lib/util";
 
 export async function logout() {
   await clearSession();
@@ -63,13 +63,12 @@ export async function deleteEvent(fd: FormData) {
   revalidatePath("/", "layout");
 }
 
-export async function saveAttendance(fd: FormData) {
+// One tap = one save. Present adds a row, un-ticking removes it.
+export async function setPresent(eventId: string, ahbabId: string, present: boolean) {
   const u = await requireUser();
-  const event = String(fd.get("event"));
-  const rows = [...fd.entries()]
-    .filter(([k, v]) => k.startsWith("st_") && (STATUSES as readonly string[]).includes(String(v)))
-    .map(([k, v]) => ({ ahbab_id: k.slice(3), event_id: event, status: String(v), marked_by: u.name }));
-  if (rows.length) await db().from("attendance").upsert(rows, { onConflict: "event_id,ahbab_id" });
-  revalidatePath("/", "layout");
-  redirect(`/attendance?event=${event}&q=${encodeURIComponent(String(fd.get("q") || ""))}&saved=1`);
+  const q = db().from("attendance");
+  const { error } = present
+    ? await q.upsert({ ahbab_id: ahbabId, event_id: eventId, status: "present", marked_by: u.name }, { onConflict: "event_id,ahbab_id" })
+    : await q.delete().eq("event_id", eventId).eq("ahbab_id", ahbabId);
+  return { ok: !error };
 }
