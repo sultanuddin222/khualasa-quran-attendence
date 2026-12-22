@@ -46,6 +46,10 @@ button.btn:disabled { opacity:.5; cursor:default; }
 .btn-link { display:inline-block; padding:.3rem .7rem; border:1px solid var(--g); border-radius:8px; text-decoration:none; }
 .ahbab .nm { font-weight:600; }
 .ahbab .num { white-space:nowrap; }
+.pager { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:.5rem 0; }
+.pager a, .pager .here, .pager .off { min-width:2.5rem; text-align:center; padding:.45rem .7rem; border:1px solid var(--line); border-radius:8px; background:#fff; text-decoration:none; }
+.pager .here { background:var(--g); border-color:var(--g); color:#fff; }
+.pager .off { color:#6b7a73; opacity:.6; }
 /* Phones: one compact block per Ahbab, so Edit is never pushed off the screen. */
 @media (max-width:600px) {
   .ahbab, .ahbab tbody { display:block; }

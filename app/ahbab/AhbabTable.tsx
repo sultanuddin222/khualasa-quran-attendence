@@ -7,7 +7,8 @@ export type Row = { id: string; name: string; phone: string; age: string; addres
 
 const NAMES_SHOWN = 10;
 
-export default function AhbabTable({ rows }: { rows: Row[] }) {
+// `range` says which Ahbab are on screen; `back` is where Edit returns to.
+export default function AhbabTable({ rows, range, back }: { rows: Row[]; range: string; back: string }) {
   const [ticked, setTicked] = useState<Set<string>>(() => new Set());
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -39,7 +40,7 @@ export default function AhbabTable({ rows }: { rows: Row[] }) {
         <button type="button" className="btn danger" disabled={!selected.length || pending} onClick={remove}>
           {pending ? "Deleting…" : selected.length ? `Delete (${selected.length})` : "Delete"}
         </button>
-        <span className="muted">{selected.length ? `${selected.length} of ${rows.length} ticked` : `${rows.length} shown. Tick Ahbab to delete them.`}</span>
+        <span className="muted">{range}{selected.length ? ` · ${selected.length} ticked` : ". Tick Ahbab to delete them."}</span>
         {note && <span className={note.ok ? "ok" : "err"} role="status">{note.text}</span>}
       </div>
       <div className="card table-wrap"><table className="ahbab">
@@ -52,7 +53,7 @@ export default function AhbabTable({ rows }: { rows: Row[] }) {
               <td className="num">{r.phone || "—"}</td>
               <td data-label="Age ">{r.age || "—"}</td>
               <td>{r.address || "—"}</td>
-              <td><Link className="btn-link" href={`/ahbab/${r.id}`} aria-label={`Edit ${r.name}`}>Edit</Link></td>
+              <td><Link className="btn-link" href={`/ahbab/${r.id}${back && `?${back}`}`} aria-label={`Edit ${r.name}`}>Edit</Link></td>
             </tr>
           ))}
           {!rows.length && <tr className="empty"><td colSpan={6}>No ahbab found.</td></tr>}

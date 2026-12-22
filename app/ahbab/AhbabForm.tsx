@@ -8,15 +8,17 @@ type Props = {
   action: (fd: FormData) => Promise<AhbabFormError | void>;
   submit: string;
   id?: string;
+  back?: string; // the list page to return to after saving
   values?: Record<string, string>;
   assigned?: string[];
 };
 
-export default async function AhbabForm({ action, submit, id, values = {}, assigned = [] }: Props) {
+export default async function AhbabForm({ action, submit, id, back, values = {}, assigned = [] }: Props) {
   const events = await must(db().from("events").select("id,name,date,end_date").order("date", { ascending: false }));
   return (
     <AhbabFormShell action={action} submit={submit}>
       {id && <input type="hidden" name="id" value={id} />}
+      {back && <input type="hidden" name="back" value={back} />}
       {FIELDS.map((f) => {
         const value = values[f.key] || (f.defaultToday ? today() : "");
         return (

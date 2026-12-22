@@ -6,6 +6,7 @@ import { all, db, must } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
 import { FIELDS } from "@/lib/fields";
 import { mobileKey } from "@/lib/mobile";
+import { listQuery, readList } from "@/lib/paging";
 import { today } from "@/lib/util";
 
 export async function logout() {
@@ -91,7 +92,9 @@ export async function updateAhbab(fd: FormData): Promise<AhbabFormError | void> 
   if (added.length) await must(db().from("event_ahbab").upsert(added.map((event_id) => ({ event_id, ahbab_id: id })), { onConflict: "event_id,ahbab_id" }));
   if (removed.length) await must(db().from("event_ahbab").delete().eq("ahbab_id", id).in("event_id", removed));
   revalidatePath("/", "layout");
-  redirect("/ahbab?saved=1");
+  // Back to the same search and page. Only known values are read, so this can't lead elsewhere.
+  const back = listQuery(readList(Object.fromEntries(new URLSearchParams(String(fd.get("back") || "")))));
+  redirect(`/ahbab?${back && `${back}&`}saved=1`);
 }
 
 export async function deleteAhbab(ids: string[]) {
