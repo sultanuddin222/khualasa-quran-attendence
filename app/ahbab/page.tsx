@@ -2,16 +2,18 @@ import Link from "next/link";
 import { all, db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { listQuery, listUrl, PAGE_SIZES, readList, type ListParams } from "@/lib/paging";
+import { savedSize } from "@/lib/savedSize";
 import { matches } from "@/lib/search";
 import AhbabTable from "./AhbabTable";
-import Pager from "./Pager";
+import Pager from "../Pager";
+import SizePicker from "../SizePicker";
 
 export const dynamic = "force-dynamic";
 
 export default async function AhbabList({ searchParams }: { searchParams: Promise<ListParams & { saved?: string }> }) {
   await requireUser();
   const sp = await searchParams;
-  const { q, size, page: asked } = readList(sp);
+  const { q, size, page: asked } = readList(sp, await savedSize());
   // Search runs over everyone; only the page being viewed is sent to the browser.
   const everyone = await all((f, t) => db().from("ahbab").select("id,name,phone,details").order("name").order("id").range(f, t));
   const found = everyone.filter((a) => matches(a, q));
@@ -28,19 +30,14 @@ export default async function AhbabList({ searchParams }: { searchParams: Promis
       {sp.saved && <p className="ok">✓ Saved</p>}
       <form className="card row" method="get">
         <label>Search by name or mobile number<input name="q" defaultValue={q} /></label>
-        {size !== PAGE_SIZES[0] && <input type="hidden" name="size" value={size} />}
+        <input type="hidden" name="size" value={size} />
         <button className="btn">Search</button>
         {q && <Link href={listUrl({ q: "", size, page: 1 })}>Clear</Link>}
       </form>
-      <nav className="pager" aria-label="Ahbab per page">
-        <span className="muted">Per page</span>
-        {PAGE_SIZES.map((n) => n === size
-          ? <span key={n} className="here" aria-current="true">{n}</span>
-          : <Link key={n} href={listUrl({ q, size: n, page: 1 })} aria-label={`Show ${n} per page`}>{n}</Link>)}
-      </nav>
+      <SizePicker size={size} hrefs={Object.fromEntries(PAGE_SIZES.map((n) => [n, listUrl({ q, size: n, page: 1 })]))} />
       {/* The key clears the ticks on another page, so Delete only ever removes Ahbab that are on screen. */}
       <AhbabTable key={`${q}|${size}|${asked}`} rows={rows} range={range} back={listQuery({ q, size, page })} />
-      <Pager q={q} size={size} page={page} pages={pages} />
+      <Pager page={page} pages={pages} href={(n) => listUrl({ q, size, page: n })} />
     </>
   );
 }

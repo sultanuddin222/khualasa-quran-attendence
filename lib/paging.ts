@@ -1,13 +1,16 @@
 export const PAGE_SIZES = [20, 50, 100];
+export const PAGE_SIZE_COOKIE = "pageSize";
+
+export const validSize = (v: unknown, fallback = PAGE_SIZES[0]) => (PAGE_SIZES.includes(Number(v)) ? Number(v) : fallback);
 
 export type ListParams = { q?: string; size?: string; page?: string };
 
 // Reads the Ahbab list's place (search, page size, page) from the URL, ignoring anything invalid.
-export function readList(p: ListParams) {
-  const size = Number(p.size), page = Number(p.page);
+export function readList(p: ListParams, savedSize?: number) {
+  const page = Number(p.page);
   return {
     q: (p.q || "").trim(),
-    size: PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0],
+    size: validSize(p.size, savedSize),
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -15,15 +18,12 @@ export function readList(p: ListParams) {
 export function listQuery({ q, size, page }: { q: string; size: number; page: number }) {
   const p = new URLSearchParams();
   if (q) p.set("q", q);
-  if (size !== PAGE_SIZES[0]) p.set("size", String(size));
+  p.set("size", String(size)); // always, so a size chosen in another tab can't shift these pages
   if (page > 1) p.set("page", String(page));
   return p.toString();
 }
 
-export const listUrl = (at: { q: string; size: number; page: number }) => {
-  const s = listQuery(at);
-  return s ? `/ahbab?${s}` : "/ahbab";
-};
+export const listUrl = (at: { q: string; size: number; page: number }) => `/ahbab?${listQuery(at)}`;
 
 // Page numbers to show: first, last and the ones around the current page. 0 marks a gap.
 export function pageNumbers(page: number, pages: number) {

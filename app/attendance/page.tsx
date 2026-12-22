@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { savedSize } from "@/lib/savedSize";
 import { clampDay } from "@/lib/util";
 import AttendanceList from "./AttendanceList";
 
@@ -40,7 +41,7 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
         <Link href={`/events/${ev.id}`}>Manage Ahbab</Link>
       </form>
       {!list.length ? <p>No Ahbab assigned to this event yet. <Link href={`/events/${ev.id}`}>Add some</Link>.</p> : (
-        <AttendanceList key={day} eventId={ev.id} day={day} ahbab={list} presentIds={att.map((a) => a.ahbab_id).filter((x) => assignedIds.has(x))} />
+        <AttendanceList key={day} eventId={ev.id} day={day} ahbab={list} savedSize={await savedSize()} presentIds={att.map((a) => a.ahbab_id).filter((x) => assignedIds.has(x))} />
       )}
     </>
   );

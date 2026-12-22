@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { savedSize } from "@/lib/savedSize";
 import { eventStats } from "@/lib/stats";
 import AssignList from "./AssignList";
 
@@ -33,7 +34,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         {ev.notes && <p className="muted" style={{ whiteSpace: "pre-wrap" }}>Notes: {ev.notes}</p>}
         <p><Link href={`/events/${id}/edit`}>Edit event</Link> · <Link href={`/attendance?event=${id}`}>Take attendance →</Link> · <Link href="/register">Register a new Ahbab</Link></p>
       </div>
-      <AssignList eventId={id} ahbab={list || []} assignedIds={(assigned || []).map((a) => a.ahbab_id)} />
+      <AssignList eventId={id} ahbab={list} assignedIds={assigned.map((a) => a.ahbab_id)} savedSize={await savedSize()} />
     </>
   );
 }
