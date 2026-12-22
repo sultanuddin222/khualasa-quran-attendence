@@ -27,7 +27,7 @@ export default async function AhbabList({ searchParams }: { searchParams: Promis
       <h1>Ahbab</h1>
       {sp.saved && <p className="ok">✓ Saved</p>}
       <form className="card row" method="get">
-        <label>Search by name or WhatsApp number<input name="q" defaultValue={q} /></label>
+        <label>Search by name or mobile number<input name="q" defaultValue={q} /></label>
         <button className="btn">Search</button>
         {q && <Link href="/ahbab">Clear</Link>}
       </form>

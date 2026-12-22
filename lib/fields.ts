@@ -15,7 +15,7 @@ export const FIELDS: Field[] = [
   { key: "name", label: "Name", required: true },
   { key: "gender", label: "Gender", type: "select", options: ["Male", "Female"], required: true },
   { key: "age", label: "Age", type: "number", required: true },
-  { key: "phone", label: "Whatsapp Number", type: "tel", required: true },
+  { key: "phone", label: "Mobile Number", type: "tel", required: true },
   { key: "address", label: "Address", type: "textarea", required: true },
   { key: "heard_from", label: "How did you hear about this course?", required: true },
 ];

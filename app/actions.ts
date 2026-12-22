@@ -2,9 +2,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { timingSafeEqual } from "crypto";
-import { db, must } from "@/lib/db";
+import { all, db, must } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
 import { FIELDS } from "@/lib/fields";
+import { mobileKey } from "@/lib/mobile";
 import { today } from "@/lib/util";
 
 export async function logout() {
@@ -40,23 +41,50 @@ function ahbabFields(fd: FormData) {
   return { name: details.name, phone: details.phone || null, details, registered_on: details.registered_on || today() };
 }
 
-export async function registerAhbab(fd: FormData) {
+export type AhbabFormError = { message: string; existing?: { id: string; name: string } };
+
+const UNIQUE_VIOLATION = "23505";
+
+function numberTaken(owner?: { id: string; name: string }): AhbabFormError {
+  return owner
+    ? { message: `This mobile number is already registered to ${owner.name}.`, existing: { id: owner.id, name: owner.name } }
+    : { message: "This mobile number is already registered." };
+}
+
+const allNumbers = () => all((f, t) => db().from("ahbab").select("id,name,phone").order("id").range(f, t));
+
+export async function registerAhbab(fd: FormData): Promise<AhbabFormError | void> {
   const u = await requireUser();
   const f = ahbabFields(fd);
-  if (!f.name) return;
-  const data = await must(db().from("ahbab").insert({ ...f, registered_by: u.name }).select("id").single());
+  if (!f.name) return { message: "Please enter a name." };
+  const key = mobileKey(f.phone);
+  const owner = async () => (key ? (await allNumbers()).find((a) => mobileKey(a.phone) === key) : undefined);
+  const taken = await owner();
+  if (taken) return numberTaken(taken);
+  const { data, error } = await db().from("ahbab").insert({ ...f, registered_by: u.name }).select("id").single();
+  // Two admins can save the same number at the same moment; the database lets only one through.
+  if (error?.code === UNIQUE_VIOLATION) return numberTaken(await owner());
+  if (error) throw new Error(`Database error: ${error.message}`);
   const events = fd.getAll("events").map(String);
   if (events.length) await must(db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id }))));
   revalidatePath("/", "layout");
   redirect("/ahbab?saved=1");
 }
 
-export async function updateAhbab(fd: FormData) {
+export async function updateAhbab(fd: FormData): Promise<AhbabFormError | void> {
   await requireUser();
   const id = String(fd.get("id"));
   const f = ahbabFields(fd);
-  if (!f.name) return;
-  await must(db().from("ahbab").update(f).eq("id", id));
+  if (!f.name) return { message: "Please enter a name." };
+  const key = mobileKey(f.phone);
+  const people = key ? await allNumbers() : [];
+  const other = () => people.find((a) => a.id !== id && mobileKey(a.phone) === key);
+  // An unchanged number never blocks editing the other details.
+  const changed = mobileKey(people.find((a) => a.id === id)?.phone) !== key;
+  if (changed && other()) return numberTaken(other());
+  const { error } = await db().from("ahbab").update(f).eq("id", id);
+  if (error?.code === UNIQUE_VIOLATION) return numberTaken((await allNumbers()).find((a) => a.id !== id && mobileKey(a.phone) === key));
+  if (error) throw new Error(`Database error: ${error.message}`);
   // Apply only what this admin changed, so another admin's assignment made meanwhile is kept.
   const now = fd.getAll("events").map(String), was = fd.getAll("was").map(String);
   const added = now.filter((e) => !was.includes(e)), removed = was.filter((e) => !now.includes(e));

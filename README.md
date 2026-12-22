@@ -2,7 +2,7 @@
 
 A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built with Next.js, hosted free on Vercel, with a free Supabase Postgres database.
 
-**Features:** several admins at once, New registration for Ahbab, events with dates/timings/location/notes, assigning Ahbab to events, one-tap daily attendance per event, search by name or WhatsApp number.
+**Features:** several admins at once, New registration for Ahbab, events with dates/timings/location/notes, assigning Ahbab to events, one-tap daily attendance per event, search by name or mobile number. Each mobile number can be registered only once.
 
 ## Setup (about 10 minutes)
 
@@ -31,7 +31,7 @@ A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built wi
 3. **Attendance**: pick the event and day, then tap Present.
 
 ### Updating an older database
-Run `migration_ahbab.sql`, `migration_events.sql` and `migration_event_dates.sql` from `supabase/`, in that order.
+Run the ones you have not run yet from `supabase/`, in this order: `migration_ahbab.sql`, `migration_events.sql`, `migration_event_dates.sql`, `migration_unique_mobile.sql`. The last one stops if two Ahbab already share a number; `check_duplicate_mobiles.sql` lists them.
 
 ## Local development
 ```bash

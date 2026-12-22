@@ -1,6 +1,6 @@
 -- Fresh setup: run this in Supabase -> SQL Editor.
 -- (If you already ran older versions, run migration_ahbab.sql, migration_events.sql
---  and migration_event_dates.sql in that order instead.)
+--  migration_event_dates.sql and migration_unique_mobile.sql in that order instead.)
 create extension if not exists pgcrypto;
 
 create table if not exists ahbab (
@@ -12,6 +12,12 @@ create table if not exists ahbab (
   registered_by text,
   created_at timestamptz not null default now()
 );
+
+-- One Ahbab per mobile number, however it is written. Keep in step with lib/mobile.ts.
+create unique index if not exists ahbab_mobile_unique on ahbab (nullif(
+  regexp_replace(regexp_replace(regexp_replace(
+    translate(phone, '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'),
+    '[^0-9]', '', 'g'), '^0*92([0-9]{10,})$', '\1'), '^0+', ''), ''));
 
 create table if not exists events (
   id uuid primary key default gen_random_uuid(),

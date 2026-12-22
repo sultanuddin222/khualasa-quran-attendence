@@ -23,7 +23,7 @@ export default function AssignList({ eventId, ahbab, assignedIds }: { eventId: s
   return (
     <>
       <div className="sticky">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or WhatsApp number" style={{ width: "100%" }} autoComplete="off" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or mobile number" style={{ width: "100%" }} autoComplete="off" />
         <div className="muted" style={{ marginTop: ".3rem" }}><b>{on.size}</b> in this event · {ahbab.length} Ahbab total</div>
         {failed && <div className="err">Could not save, please try again.</div>}
       </div>

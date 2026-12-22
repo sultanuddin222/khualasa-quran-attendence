@@ -25,7 +25,7 @@ export default function AttendanceList({ eventId, day, ahbab, presentIds }: { ev
   return (
     <>
       <div className="sticky">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or WhatsApp number" style={{ width: "100%" }} autoComplete="off" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or mobile number" style={{ width: "100%" }} autoComplete="off" />
         <div className="muted" style={{ marginTop: ".3rem" }}><b>{present.size}</b> present · {ahbab.length} total{q && ` · ${shown.length} shown`}</div>
         {failed && <div className="err">Could not save, please try again.</div>}
       </div>

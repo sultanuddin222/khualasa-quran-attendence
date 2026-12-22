@@ -1,9 +1,11 @@
 import { db, must } from "@/lib/db";
 import { FIELDS } from "@/lib/fields";
 import { today } from "@/lib/util";
+import type { AhbabFormError } from "../actions";
+import AhbabFormShell from "./AhbabFormShell";
 
 type Props = {
-  action: (fd: FormData) => Promise<void>;
+  action: (fd: FormData) => Promise<AhbabFormError | void>;
   submit: string;
   id?: string;
   values?: Record<string, string>;
@@ -13,7 +15,7 @@ type Props = {
 export default async function AhbabForm({ action, submit, id, values = {}, assigned = [] }: Props) {
   const events = await must(db().from("events").select("id,name,date,end_date").order("date", { ascending: false }));
   return (
-    <form action={action} className="card" style={{ display: "grid", gap: ".8rem" }}>
+    <AhbabFormShell action={action} submit={submit}>
       {id && <input type="hidden" name="id" value={id} />}
       {FIELDS.map((f) => {
         const value = values[f.key] || (f.defaultToday ? today() : "");
@@ -39,7 +41,6 @@ export default async function AhbabForm({ action, submit, id, values = {}, assig
         {assigned.map((e) => <input key={e} type="hidden" name="was" value={e} />)}
         {!events.length && <span className="muted">No events yet. You can assign events later.</span>}
       </fieldset>
-      <div><button className="btn">{submit}</button></div>
-    </form>
+    </AhbabFormShell>
   );
 }
