@@ -5,7 +5,7 @@ import { timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
 import { FIELDS } from "@/lib/fields";
-import { STATUSES } from "@/lib/util";
+import { STATUSES, today } from "@/lib/util";
 
 export async function logout() {
   await clearSession();
@@ -36,7 +36,7 @@ export async function registerAhbab(fd: FormData) {
   const details: Record<string, string> = {};
   for (const f of FIELDS) details[f.key] = String(fd.get(f.key) || "").trim();
   if (!details.name) return;
-  await db().from("ahbab").insert({ name: details.name, phone: details.phone || null, details, registered_by: u.name });
+  await db().from("ahbab").insert({ name: details.name, phone: details.phone || null, details, registered_on: details.registered_on || today(), registered_by: u.name });
   revalidatePath("/", "layout");
   redirect("/ahbab?added=1");
 }
@@ -47,13 +47,29 @@ export async function deleteAhbab(fd: FormData) {
   revalidatePath("/ahbab");
 }
 
+export async function createEvent(fd: FormData) {
+  await requireUser();
+  const name = String(fd.get("name") || "").trim();
+  const date = String(fd.get("date") || "") || today();
+  if (!name) return;
+  const { data } = await db().from("events").insert({ name, date }).select("id").single();
+  revalidatePath("/events");
+  redirect(data ? `/attendance?event=${data.id}` : "/events");
+}
+
+export async function deleteEvent(fd: FormData) {
+  await requireUser();
+  await db().from("events").delete().eq("id", String(fd.get("id")));
+  revalidatePath("/", "layout");
+}
+
 export async function saveAttendance(fd: FormData) {
   const u = await requireUser();
-  const date = String(fd.get("date"));
+  const event = String(fd.get("event"));
   const rows = [...fd.entries()]
     .filter(([k, v]) => k.startsWith("st_") && (STATUSES as readonly string[]).includes(String(v)))
-    .map(([k, v]) => ({ ahbab_id: k.slice(3), date, status: String(v), marked_by: u.name }));
-  if (rows.length) await db().from("attendance").upsert(rows, { onConflict: "ahbab_id,date" });
+    .map(([k, v]) => ({ ahbab_id: k.slice(3), event_id: event, status: String(v), marked_by: u.name }));
+  if (rows.length) await db().from("attendance").upsert(rows, { onConflict: "event_id,ahbab_id" });
   revalidatePath("/", "layout");
-  redirect(`/attendance?date=${date}&saved=1`);
+  redirect(`/attendance?event=${event}&q=${encodeURIComponent(String(fd.get("q") || ""))}&saved=1`);
 }

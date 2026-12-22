@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { FIELDS } from "@/lib/fields";
+import { today } from "@/lib/util";
 import { registerAhbab } from "../actions";
 
 export default async function Register() {
@@ -15,7 +16,7 @@ export default async function Register() {
               : f.type === "select" ? (
                 <select name={f.key} required={f.required}><option value="">—</option>
                   {f.options?.map((o) => <option key={o}>{o}</option>)}</select>
-              ) : <input name={f.key} type={f.type || "text"} required={f.required} />}
+              ) : <input name={f.key} type={f.type || "text"} required={f.required} defaultValue={f.defaultToday ? today() : undefined} />}
           </label>
         ))}
         <div><button className="btn">Register</button></div>

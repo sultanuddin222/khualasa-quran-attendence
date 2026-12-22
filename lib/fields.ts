@@ -7,9 +7,11 @@ export type Field = {
   type?: "text" | "tel" | "email" | "number" | "date" | "textarea" | "select";
   options?: string[];
   required?: boolean;
+  defaultToday?: boolean; // date fields: prefill with today, still editable
 };
 
 export const FIELDS: Field[] = [
+  { key: "registered_on", label: "Registration date", type: "date", defaultToday: true, required: true },
   { key: "name", label: "Name", required: true },
   { key: "gender", label: "Gender", type: "select", options: ["Male", "Female"], required: true },
   { key: "age", label: "Age", type: "number", required: true },
