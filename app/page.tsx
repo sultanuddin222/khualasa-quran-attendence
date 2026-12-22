@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { today } from "@/lib/util";
 
@@ -7,11 +7,12 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   await requireUser();
-  const [{ count: total }, { data: events }, { data: links }] = await Promise.all([
+  const [{ count: total, error }, events, links] = await Promise.all([
     db().from("ahbab").select("*", { count: "exact", head: true }),
-    db().from("events").select("id,name,date,end_date,location").order("date", { ascending: false }),
-    db().from("event_ahbab").select("event_id"),
+    must(db().from("events").select("id,name,date,end_date,location").order("date", { ascending: false })),
+    all((f, t) => db().from("event_ahbab").select("event_id").order("event_id").order("ahbab_id").range(f, t)),
   ]);
+  if (error) throw new Error(`Database error: ${error.message}`);
   const counts = new Map<string, number>();
   (links || []).forEach((l) => counts.set(l.event_id, (counts.get(l.event_id) || 0) + 1));
   const t = today();

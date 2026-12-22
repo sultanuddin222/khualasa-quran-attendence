@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { matches } from "@/lib/search";
 import { setPresent } from "../actions";
 
 type A = { id: string; name: string; phone: string | null };
@@ -9,12 +10,7 @@ export default function AttendanceList({ eventId, day, ahbab, presentIds }: { ev
   const [q, setQ] = useState("");
   const [failed, setFailed] = useState(false);
 
-  const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    if (!s) return ahbab;
-    const digits = s.replace(/\D/g, "");
-    return ahbab.filter((a) => a.name.toLowerCase().includes(s) || (digits && (a.phone || "").replace(/\D/g, "").includes(digits)));
-  }, [q, ahbab]);
+  const shown = useMemo(() => ahbab.filter((a) => matches(a, q)), [q, ahbab]);
 
   function toggle(id: string) {
     const next = !present.has(id);

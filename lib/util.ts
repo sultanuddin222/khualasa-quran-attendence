@@ -1,6 +1,6 @@
-export const today = () => new Date().toISOString().slice(0, 10);
-export const STATUSES = ["present", "absent"] as const;
-export type Status = (typeof STATUSES)[number];
+// Today's date (YYYY-MM-DD) where the classes are held, not the server's UTC date.
+export const today = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: process.env.APP_TIMEZONE || "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 // Days (YYYY-MM-DD) between start and end, inclusive.
 export function daysBetween(start: string, end: string): string[] {
   const out: string[] = [];
@@ -12,5 +12,3 @@ export const clampDay = (day: string | undefined, start: string, end: string) =>
   const d = day || today();
   return d < start ? start : d > end ? end : d;
 };
-// Make a search term safe for use inside a PostgREST .or() filter.
-export const cleanQ = (q?: string) => (q || "").replace(/[^\p{L}\p{N}\s+]/gu, "").trim();

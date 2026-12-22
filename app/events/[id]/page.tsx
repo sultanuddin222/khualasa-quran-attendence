@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { eventStats } from "@/lib/stats";
 import AssignList from "./AssignList";
@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic";
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
   const { id } = await params;
-  const { data: ev } = await db().from("events").select("*").eq("id", id).maybeSingle();
+  const ev = await must(db().from("events").select("*").eq("id", id).maybeSingle());
   if (!ev) notFound();
   const st = await eventStats(ev);
-  const [{ data: list }, { data: assigned }] = await Promise.all([
-    db().from("ahbab").select("id,name,phone").order("name"),
-    db().from("event_ahbab").select("ahbab_id").eq("event_id", id),
+  const [list, assigned] = await Promise.all([
+    all((f, t) => db().from("ahbab").select("id,name,phone").order("name").order("id").range(f, t)),
+    all((f, t) => db().from("event_ahbab").select("ahbab_id").eq("event_id", id).order("ahbab_id").range(f, t)),
   ]);
   return (
     <>

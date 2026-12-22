@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { clampDay } from "@/lib/util";
 import AttendanceList from "./AttendanceList";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Attendance({ searchParams }: { searchParams: Promise<{ event?: string; day?: string }> }) {
   await requireUser();
   const sp = await searchParams;
-  const { data: events } = await db().from("events").select("id,name,date,end_date").order("date", { ascending: false });
+  const events = await must(db().from("events").select("id,name,date,end_date").order("date", { ascending: false }));
   const ev = (events || []).find((e) => e.id === sp.event);
   if (!ev) {
     return (
@@ -24,12 +24,12 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
     );
   }
   const day = clampDay(sp.day, ev.date, ev.end_date);
-  const { data: assigned } = await db().from("event_ahbab").select("ahbab_id").eq("event_id", ev.id);
-  const ids = (assigned || []).map((a) => a.ahbab_id);
-  const [{ data: list }, { data: att }] = await Promise.all([
-    ids.length ? db().from("ahbab").select("id,name,phone").in("id", ids).order("name") : Promise.resolve({ data: [] as any[] }),
-    db().from("attendance").select("ahbab_id").eq("event_id", ev.id).eq("date", day).eq("status", "present"),
+  const [links, att] = await Promise.all([
+    all((f, t) => db().from("event_ahbab").select("ahbab:ahbab(id,name,phone)").eq("event_id", ev.id).order("ahbab_id").range(f, t)),
+    all((f, t) => db().from("attendance").select("ahbab_id").eq("event_id", ev.id).eq("date", day).eq("status", "present").order("ahbab_id").range(f, t)),
   ]);
+  const list = links.map((l) => l.ahbab as unknown as { id: string; name: string; phone: string | null }).sort((a, b) => a.name.localeCompare(b.name));
+  const assignedIds = new Set(list.map((a) => a.id));
   return (
     <>
       <h1>{ev.name}</h1>
@@ -39,8 +39,8 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
         <button className="btn sm">Go</button>
         <Link href={`/events/${ev.id}`}>Manage Ahbab</Link>
       </form>
-      {!ids.length ? <p>No Ahbab assigned to this event yet. <Link href={`/events/${ev.id}`}>Add some</Link>.</p> : (
-        <AttendanceList key={day} eventId={ev.id} day={day} ahbab={list || []} presentIds={(att || []).map((a) => a.ahbab_id)} />
+      {!list.length ? <p>No Ahbab assigned to this event yet. <Link href={`/events/${ev.id}`}>Add some</Link>.</p> : (
+        <AttendanceList key={day} eventId={ev.id} day={day} ahbab={list} presentIds={att.map((a) => a.ahbab_id).filter((x) => assignedIds.has(x))} />
       )}
     </>
   );

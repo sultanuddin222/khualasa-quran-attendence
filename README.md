@@ -2,14 +2,14 @@
 
 A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built with Next.js, hosted free on Vercel, with a free Supabase Postgres database.
 
-**Features:** admin/teacher login, manage classes, students and teachers, mark daily attendance (present / absent / late / leave), reports with date range and CSV download, English UI. Urdu labels exist but are switched off: set `URDU_ENABLED = true` in `lib/i18n.ts` to bring back the language toggle.
+**Features:** several admins at once, New registration for Ahbab, events with dates/timings/location/notes, assigning Ahbab to events, one-tap daily attendance per event, search by name or WhatsApp number.
 
 ## Setup (about 10 minutes)
 
 ### 1. Create the Supabase database
 1. Sign in at https://supabase.com and click **New project** (free plan). Pick a name and database password.
 2. Open **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
-3. Open **Project Settings → API** and copy the **Project URL** and the **service_role** key. Keep the service_role key secret. It is only used on the server.
+3. Open **Project Settings → API** and copy the **Project URL** and the secret key (`sb_secret_...`, or the older **service_role** key). Keep it secret. It is only used on the server.
 
 ### 2. Deploy on Vercel
 1. Sign in at https://vercel.com with GitHub and click **Add New → Project**, then import this repository.
@@ -18,19 +18,20 @@ A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built wi
 | Name | Value |
 |---|---|
 | `SUPABASE_URL` | Project URL from step 1 |
-| `SUPABASE_SERVICE_ROLE_KEY` | service_role key from step 1 |
-| `ADMIN_USERNAME` | the admin login name you want |
-| `ADMIN_PASSWORD` | a strong password |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret key from step 1 |
+| `ADMINS` | all admin logins, like `ali:pass1,bilal:pass2` (no commas in passwords) |
+| `APP_TIMEZONE` | optional, decides what "today" is. Default `Asia/Karachi` |
 | `SESSION_SECRET` | a long random string (`openssl rand -hex 32`) |
 
-3. Click **Deploy**. Open the Vercel URL and log in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+3. Click **Deploy**. Open the Vercel URL and log in with one of the `ADMINS` logins.
 
 ### 3. Start using it
-1. **Teachers**: add teacher accounts (admins can also create more admins).
-2. **Classes**: create classes and assign teachers.
-3. **Students**: add students and assign a class.
-4. **Attendance**: pick a class and date, mark, and save. Saving again for the same day updates it.
-5. **Reports**: choose class and dates, then download CSV if needed.
+1. **Events → + Create Event**: name, start and end date, and optional details.
+2. **+ New registration**: register an Ahbab and tick their event(s), or add people from the event page.
+3. **Attendance**: pick the event and day, then tap Present.
+
+### Updating an older database
+Run `migration_ahbab.sql`, `migration_events.sql` and `migration_event_dates.sql` from `supabase/`, in that order.
 
 ## Local development
 ```bash
@@ -40,6 +41,7 @@ npm run dev
 ```
 
 ## Notes
-- All database access happens on the server with the service role key, and row level security blocks the public API.
-- Teachers can mark attendance and add students. Only admins can delete records or manage classes and teachers.
-- Urdu labels live in `lib/i18n.ts` (currently disabled via `URDU_ENABLED`).
+- All database access happens on the server with the secret key, and row level security blocks the public API.
+- All admins have the same access.
+- Registration questions live in `lib/fields.ts`.
+- "Coming regularly" (present on at least half of the event's days so far) is defined in `lib/stats.ts`.

@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { createEvent, deleteEvent } from "../actions";
 import EventForm from "./EventForm";
+import ConfirmDelete from "../ConfirmDelete";
 
 export const dynamic = "force-dynamic";
 
 export default async function Events({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   await requireUser();
   const sp = await searchParams;
-  const [{ data }, { data: links }] = await Promise.all([
-    db().from("events").select("id,name,date,end_date,location").order("date", { ascending: false }),
-    db().from("event_ahbab").select("event_id"),
+  const [data, links] = await Promise.all([
+    must(db().from("events").select("id,name,date,end_date,location").order("date", { ascending: false })),
+    all((f, t) => db().from("event_ahbab").select("event_id").order("event_id").order("ahbab_id").range(f, t)),
   ]);
   const counts = new Map<string, number>();
   (links || []).forEach((l) => counts.set(l.event_id, (counts.get(l.event_id) || 0) + 1));
@@ -26,7 +27,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
             <tr key={e.id}><td><Link href={`/events/${e.id}`}>{e.name}</Link></td>
               <td>{e.date}{e.end_date !== e.date && ` → ${e.end_date}`}</td><td>{e.location || "—"}</td><td>{counts.get(e.id) || 0}</td>
               <td><Link href={`/attendance?event=${e.id}`}>Attendance</Link></td>
-              <td><form action={deleteEvent}><input type="hidden" name="id" value={e.id} /><button className="btn danger sm">Delete</button></form></td></tr>
+              <td><ConfirmDelete action={deleteEvent} id={e.id} message={`Delete ${e.name} and all its attendance?`} /></td></tr>
           ))}
           {!data?.length && <tr><td colSpan={6}>No events yet.</td></tr>}
         </tbody>

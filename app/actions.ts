@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { timingSafeEqual } from "crypto";
-import { db } from "@/lib/db";
+import { db, must } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
 import { FIELDS } from "@/lib/fields";
 import { today } from "@/lib/util";
@@ -12,7 +12,10 @@ export async function logout() {
   redirect("/login");
 }
 
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const same = (a: string, b: string) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 // Admins come from env: ADMINS="user1:pass1,user2:pass2" (or the single ADMIN_USERNAME/ADMIN_PASSWORD pair).
 function admins(): [string, string][] {
@@ -31,21 +34,41 @@ export async function login(_: unknown, fd: FormData) {
   redirect("/");
 }
 
-export async function registerAhbab(fd: FormData) {
-  const u = await requireUser();
+function ahbabFields(fd: FormData) {
   const details: Record<string, string> = {};
   for (const f of FIELDS) details[f.key] = String(fd.get(f.key) || "").trim();
-  if (!details.name) return;
-  const { data } = await db().from("ahbab").insert({ name: details.name, phone: details.phone || null, details, registered_on: details.registered_on || today(), registered_by: u.name }).select("id").single();
-  const events = fd.getAll("events").map(String).filter(Boolean);
-  if (data && events.length) await db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id })));
+  return { name: details.name, phone: details.phone || null, details, registered_on: details.registered_on || today() };
+}
+
+export async function registerAhbab(fd: FormData) {
+  const u = await requireUser();
+  const f = ahbabFields(fd);
+  if (!f.name) return;
+  const data = await must(db().from("ahbab").insert({ ...f, registered_by: u.name }).select("id").single());
+  const events = fd.getAll("events").map(String);
+  if (events.length) await must(db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id }))));
   revalidatePath("/", "layout");
-  redirect("/ahbab?added=1");
+  redirect("/ahbab?saved=1");
+}
+
+export async function updateAhbab(fd: FormData) {
+  await requireUser();
+  const id = String(fd.get("id"));
+  const f = ahbabFields(fd);
+  if (!f.name) return;
+  await must(db().from("ahbab").update(f).eq("id", id));
+  // Apply only what this admin changed, so another admin's assignment made meanwhile is kept.
+  const now = fd.getAll("events").map(String), was = fd.getAll("was").map(String);
+  const added = now.filter((e) => !was.includes(e)), removed = was.filter((e) => !now.includes(e));
+  if (added.length) await must(db().from("event_ahbab").upsert(added.map((event_id) => ({ event_id, ahbab_id: id })), { onConflict: "event_id,ahbab_id" }));
+  if (removed.length) await must(db().from("event_ahbab").delete().eq("ahbab_id", id).in("event_id", removed));
+  revalidatePath("/", "layout");
+  redirect("/ahbab?saved=1");
 }
 
 export async function deleteAhbab(fd: FormData) {
   await requireUser();
-  await db().from("ahbab").delete().eq("id", String(fd.get("id")));
+  await must(db().from("ahbab").delete().eq("id", String(fd.get("id"))));
   revalidatePath("/ahbab");
 }
 
@@ -64,9 +87,9 @@ export async function createEvent(fd: FormData) {
   await requireUser();
   const f = eventFields(fd);
   if (!f.name) return;
-  const { data } = await db().from("events").insert(f).select("id").single();
+  const data = await must(db().from("events").insert(f).select("id").single());
   revalidatePath("/events");
-  redirect(data ? `/events/${data.id}` : "/events");
+  redirect(`/events/${data.id}`);
 }
 
 export async function updateEvent(fd: FormData) {
@@ -74,7 +97,7 @@ export async function updateEvent(fd: FormData) {
   const id = String(fd.get("id"));
   const f = eventFields(fd);
   if (!f.name) return;
-  await db().from("events").update(f).eq("id", id);
+  await must(db().from("events").update(f).eq("id", id));
   revalidatePath("/", "layout");
   redirect(`/events/${id}`);
 }
@@ -90,7 +113,7 @@ export async function setAssigned(eventId: string, ahbabId: string, assigned: bo
 
 export async function deleteEvent(fd: FormData) {
   await requireUser();
-  await db().from("events").delete().eq("id", String(fd.get("id")));
+  await must(db().from("events").delete().eq("id", String(fd.get("id"))));
   revalidatePath("/", "layout");
 }
 

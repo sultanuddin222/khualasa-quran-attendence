@@ -23,4 +23,5 @@ update attendance a set date = e.date from events e where a.event_id = e.id and 
 insert into event_ahbab (event_id, ahbab_id)
   select distinct event_id, ahbab_id from attendance where event_id is not null on conflict do nothing;
 alter table attendance drop constraint if exists attendance_event_ahbab_key;
+alter table attendance drop constraint if exists attendance_event_ahbab_date_key;
 alter table attendance add constraint attendance_event_ahbab_date_key unique (event_id, ahbab_id, date);

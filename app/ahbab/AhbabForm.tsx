@@ -1,0 +1,45 @@
+import { db, must } from "@/lib/db";
+import { FIELDS } from "@/lib/fields";
+import { today } from "@/lib/util";
+
+type Props = {
+  action: (fd: FormData) => Promise<void>;
+  submit: string;
+  id?: string;
+  values?: Record<string, string>;
+  assigned?: string[];
+};
+
+export default async function AhbabForm({ action, submit, id, values = {}, assigned = [] }: Props) {
+  const events = await must(db().from("events").select("id,name,date,end_date").order("date", { ascending: false }));
+  return (
+    <form action={action} className="card" style={{ display: "grid", gap: ".8rem" }}>
+      {id && <input type="hidden" name="id" value={id} />}
+      {FIELDS.map((f) => {
+        const value = values[f.key] || (f.defaultToday ? today() : "");
+        return (
+          <label key={f.key} style={{ display: "grid", gap: ".2rem" }}>
+            <span>{f.label}{f.required && " *"}</span>
+            {f.type === "textarea" ? <textarea name={f.key} rows={3} required={f.required} defaultValue={value} />
+              : f.type === "select" ? (
+                <select name={f.key} required={f.required} defaultValue={value}><option value="">—</option>
+                  {f.options?.map((o) => <option key={o}>{o}</option>)}</select>
+              ) : <input name={f.key} type={f.type || "text"} required={f.required} defaultValue={value} />}
+          </label>
+        );
+      })}
+      <fieldset style={{ border: "1px solid var(--line)", borderRadius: 8 }}>
+        <legend>Assigned events</legend>
+        {events.map((e) => (
+          <label key={e.id} style={{ display: "flex", gap: ".5rem", padding: ".4rem 0", alignItems: "center" }}>
+            <input type="checkbox" name="events" value={e.id} defaultChecked={assigned.includes(e.id)} />
+            <span>{e.name} <span className="muted">{e.date} → {e.end_date}</span></span>
+          </label>
+        ))}
+        {assigned.map((e) => <input key={e} type="hidden" name="was" value={e} />)}
+        {!events.length && <span className="muted">No events yet. You can assign events later.</span>}
+      </fieldset>
+      <div><button className="btn">{submit}</button></div>
+    </form>
+  );
+}

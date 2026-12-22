@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { matches } from "@/lib/search";
 import { setAssigned } from "../../actions";
 
 type A = { id: string; name: string; phone: string | null };
@@ -8,11 +9,7 @@ export default function AssignList({ eventId, ahbab, assignedIds }: { eventId: s
   const [on, setOn] = useState(() => new Set(assignedIds));
   const [q, setQ] = useState("");
   const [failed, setFailed] = useState(false);
-  const shown = useMemo(() => {
-    const s = q.trim().toLowerCase(), digits = s.replace(/\D/g, "");
-    if (!s) return ahbab;
-    return ahbab.filter((a) => a.name.toLowerCase().includes(s) || (digits && (a.phone || "").replace(/\D/g, "").includes(digits)));
-  }, [q, ahbab]);
+  const shown = useMemo(() => ahbab.filter((a) => matches(a, q)), [q, ahbab]);
 
   function toggle(id: string) {
     const next = !on.has(id);
