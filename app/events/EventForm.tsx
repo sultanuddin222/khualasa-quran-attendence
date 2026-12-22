@@ -14,7 +14,7 @@ export default function EventForm({ action, ev, submit }: { action: (fd: FormDat
         <label style={{ display: "grid", gap: ".2rem" }}>End time (optional)<input type="time" name="end_time" defaultValue={ev?.end_time?.slice(0, 5) || ""} /></label>
       </div>
       <label style={{ display: "grid", gap: ".2rem" }}>Location<input name="location" defaultValue={ev?.location || ""} /></label>
-      <label style={{ display: "grid", gap: ".2rem" }}>Speaker / teacher<input name="speaker" defaultValue={ev?.speaker || ""} /></label>
+      <label style={{ display: "grid", gap: ".2rem" }}>Mudaris (optional)<input name="speaker" defaultValue={ev?.speaker || ""} /></label>
       <label style={{ display: "grid", gap: ".2rem" }}>Description<textarea name="description" rows={2} defaultValue={ev?.description || ""} /></label>
       <label style={{ display: "grid", gap: ".2rem" }}>Notes<textarea name="notes" rows={3} defaultValue={ev?.notes || ""} /></label>
       <div><button className="btn">{submit}</button></div>

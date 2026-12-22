@@ -28,7 +28,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </div>
         {(ev.start_time || ev.end_time) && <p>Timings: {ev.start_time?.slice(0, 5) || "—"} to {ev.end_time?.slice(0, 5) || "—"}</p>}
         {ev.location && <p>Location: {ev.location}</p>}
-        {ev.speaker && <p>Speaker: {ev.speaker}</p>}
+        {ev.speaker && <p>Mudaris: {ev.speaker}</p>}
         {ev.description && <p>{ev.description}</p>}
         {ev.notes && <p className="muted" style={{ whiteSpace: "pre-wrap" }}>Notes: {ev.notes}</p>}
         <p><Link href={`/events/${id}/edit`}>Edit event</Link> · <Link href={`/attendance?event=${id}`}>Take attendance →</Link> · <Link href="/register">Register a new Ahbab</Link></p>
