@@ -9,7 +9,7 @@ export default async function Register() {
   return (
     <>
       <h1>New registration</h1>
-      <AhbabForm action={registerAhbab} submit="Register" />
+      <AhbabForm action={registerAhbab} submit="Register" another="Register and add another" />
     </>
   );
 }

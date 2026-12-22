@@ -43,6 +43,7 @@ function ahbabFields(fd: FormData) {
 }
 
 export type AhbabFormError = { message: string; existing?: { id: string; name: string } };
+export type AhbabFormResult = AhbabFormError | { registered: string };
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -54,7 +55,7 @@ function numberTaken(owner?: { id: string; name: string }): AhbabFormError {
 
 const allNumbers = () => all((f, t) => db().from("ahbab").select("id,name,phone").order("id").range(f, t));
 
-export async function registerAhbab(fd: FormData): Promise<AhbabFormError | void> {
+export async function registerAhbab(fd: FormData): Promise<AhbabFormResult | void> {
   const u = await requireUser();
   const f = ahbabFields(fd);
   if (!f.name) return { message: "Please enter a name." };
@@ -69,6 +70,7 @@ export async function registerAhbab(fd: FormData): Promise<AhbabFormError | void
   const events = fd.getAll("events").map(String);
   if (events.length) await must(db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id }))));
   revalidatePath("/", "layout");
+  if (fd.get("another")) return { registered: f.name }; // stay on the form for the next person
   redirect("/ahbab?saved=1");
 }
 

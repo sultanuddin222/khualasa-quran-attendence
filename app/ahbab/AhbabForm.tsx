@@ -1,22 +1,23 @@
 import { db, must } from "@/lib/db";
 import { FIELDS } from "@/lib/fields";
 import { today } from "@/lib/util";
-import type { AhbabFormError } from "../actions";
+import type { AhbabFormResult } from "../actions";
 import AhbabFormShell from "./AhbabFormShell";
 
 type Props = {
-  action: (fd: FormData) => Promise<AhbabFormError | void>;
+  action: (fd: FormData) => Promise<AhbabFormResult | void>;
   submit: string;
+  another?: string; // label of a second button that saves and keeps the form open
   id?: string;
   back?: string; // the list page to return to after saving
   values?: Record<string, string>;
   assigned?: string[];
 };
 
-export default async function AhbabForm({ action, submit, id, back, values = {}, assigned = [] }: Props) {
+export default async function AhbabForm({ action, submit, another, id, back, values = {}, assigned = [] }: Props) {
   const events = await must(db().from("events").select("id,name,date,end_date").order("date", { ascending: false }));
   return (
-    <AhbabFormShell action={action} submit={submit}>
+    <AhbabFormShell action={action} submit={submit} another={another}>
       {id && <input type="hidden" name="id" value={id} />}
       {back && <input type="hidden" name="back" value={back} />}
       {FIELDS.map((f) => {

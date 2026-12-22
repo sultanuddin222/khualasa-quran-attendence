@@ -1,34 +1,60 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import type { AhbabFormError } from "../actions";
+import { useRef, useState, useTransition } from "react";
+import type { AhbabFormResult } from "../actions";
+
+// The next person usually comes to the same event on the same day, so these stay filled in.
+const KEEP = ["events", "registered_on"];
 
 // Submits without resetting the form, so nothing typed is lost when a number is refused.
-export default function AhbabFormShell({ action, submit, children }: {
-  action: (fd: FormData) => Promise<AhbabFormError | void>;
+// `another` adds a second button that saves and leaves the form open for the next person.
+export default function AhbabFormShell({ action, submit, another, children }: {
+  action: (fd: FormData) => Promise<AhbabFormResult | void>;
   submit: string;
+  another?: string;
   children: React.ReactNode;
 }) {
-  const [error, setError] = useState<AhbabFormError | null>(null);
+  const [result, setResult] = useState<AhbabFormResult | null>(null);
   const [pending, start] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+
+  function clearForNext() {
+    for (const el of Array.from(form.current?.elements || [])) {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) continue;
+      if (el.type !== "hidden" && !KEEP.includes(el.name)) el.value = "";
+    }
+    window.scrollTo(0, 0);
+    form.current?.querySelector<HTMLInputElement>("[name=name]")?.focus({ preventScroll: true });
+  }
+
   return (
-    <form className="card" style={{ display: "grid", gap: ".8rem" }} onSubmit={(e) => {
+    <form ref={form} className="card" style={{ display: "grid", gap: ".8rem" }} onSubmit={(e) => {
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
-      setError(null);
+      const pressed = (e.nativeEvent as SubmitEvent).submitter;
+      if (pressed?.getAttribute("name") === "another") fd.set("another", "1");
+      setResult(null);
       start(async () => {
-        const result = await action(fd);
-        if (result) setError(result);
+        const r = await action(fd);
+        if (!r) return;
+        setResult(r);
+        if ("registered" in r) clearForNext();
       });
     }}>
+      {result && "registered" in result && (
+        <div className="ok" role="status">✓ {result.registered} is registered. You can enter the next person.</div>
+      )}
       {children}
-      {error && (
+      {result && "message" in result && (
         <div className="err" role="alert">
-          {error.message} Nothing was saved.{" "}
-          {error.existing && <Link href={`/ahbab/${error.existing.id}`}>Open {error.existing.name}</Link>}
+          {result.message} Nothing was saved.{" "}
+          {result.existing && <Link href={`/ahbab/${result.existing.id}`}>Open {result.existing.name}</Link>}
         </div>
       )}
-      <div><button className="btn" disabled={pending}>{pending ? "Saving…" : submit}</button></div>
+      <div style={{ display: "flex", gap: ".6rem", flexWrap: "wrap" }}>
+        <button className="btn" disabled={pending}>{pending ? "Saving…" : submit}</button>
+        {another && <button className="btn second" name="another" disabled={pending}>{another}</button>}
+      </div>
     </form>
   );
 }

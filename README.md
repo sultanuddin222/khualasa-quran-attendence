@@ -29,6 +29,7 @@ A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built wi
 1. **Events → + Create Event**: name, start and end date, and optional details.
 2. **+ New registration**: register an Ahbab and tick their event(s), or add people from the event page.
 3. **Attendance**: pick the event and day, then tap Present.
+4. **Ahbab**: search and filter by event, gender, age, registration date or address, then export the result to Excel or CSV.
 
 ### Updating an older database
 Run the ones you have not run yet from `supabase/`, in this order: `migration_ahbab.sql`, `migration_events.sql`, `migration_event_dates.sql`, `migration_unique_mobile.sql`. The last one stops if two Ahbab already share a number; `check_duplicate_mobiles.sql` lists them.
