@@ -1,27 +1,23 @@
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { getT } from "@/lib/i18n";
-import { today } from "@/lib/util";
+import { TRACK_FROM, TRACK_TO } from "@/lib/util";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const u = await requireUser();
-  const { t } = await getT();
-  const d = today();
+  await requireUser();
   const [{ count: total }, { data: att }] = await Promise.all([
-    db().from("students").select("*", { count: "exact", head: true }).eq("active", true),
-    db().from("attendance").select("status").eq("date", d),
+    db().from("ahbab").select("*", { count: "exact", head: true }),
+    db().from("attendance").select("ahbab_id").eq("status", "present").gte("date", TRACK_FROM).lte("date", TRACK_TO),
   ]);
-  const c = (s: string) => (att || []).filter((a) => a.status === s).length;
+  const regular = new Set((att || []).map((a) => a.ahbab_id)).size;
   return (
     <>
-      <h1>{t("dashboard")} — {u.name}</h1>
+      <h1>Dashboard</h1>
       <div className="stats">
-        <div className="card stat"><b>{total ?? 0}</b>{t("students")}</div>
-        <div className="card stat"><b>{c("present")}</b>{t("todayPresent")}</div>
-        <div className="card stat"><b>{c("absent")}</b>{t("todayAbsent")}</div>
-        <div className="card stat"><b>{c("late") + c("leave")}</b>{t("late")} / {t("leave")}</div>
+        <div className="card stat"><b>{total ?? 0}</b>Total number of Ahbab</div>
+        <div className="card stat"><b>{regular}</b>Ahbab coming regularly
+          <div className="muted">Present at least once, Dec 28, 2026 – Jan 3, 2027</div></div>
       </div>
     </>
   );

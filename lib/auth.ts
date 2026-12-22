@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHmac, timingSafeEqual } from "crypto";
 
-export type Session = { id: string; name: string; role: "admin" | "teacher" };
+export type Session = { id: string; name: string; role: "admin" };
 const COOKIE = "session";
 
 function secret() {
@@ -33,13 +33,12 @@ export async function getSession(): Promise<Session | null> {
   try {
     const d = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (d.exp < Date.now()) return null;
-    return { id: d.id, name: d.name, role: d.role };
+    return { id: d.id, name: d.name, role: "admin" };
   } catch { return null; }
 }
 
-export async function requireUser(adminOnly = false): Promise<Session> {
+export async function requireUser(): Promise<Session> {
   const s = await getSession();
   if (!s) redirect("/login");
-  if (adminOnly && s.role !== "admin") redirect("/");
   return s;
 }

@@ -1,58 +1,43 @@
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { getT } from "@/lib/i18n";
-import { STATUSES, today } from "@/lib/util";
+import { today } from "@/lib/util";
 import { saveAttendance } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Attendance({ searchParams }: { searchParams: Promise<{ class?: string; date?: string; saved?: string }> }) {
+export default async function Attendance({ searchParams }: { searchParams: Promise<{ date?: string; saved?: string }> }) {
   await requireUser();
-  const { t } = await getT();
   const sp = await searchParams;
   const date = sp.date || today();
-  const classId = sp.class || "";
-  const { data: classes } = await db().from("classes").select("id,name").order("name");
-  let students: { id: string; name: string }[] = [];
-  const existing = new Map<string, string>();
-  if (classId) {
-    const { data } = await db().from("students").select("id,name").eq("class_id", classId).eq("active", true).order("name");
-    students = data || [];
-    if (students.length) {
-      const { data: att } = await db().from("attendance").select("student_id,status").eq("date", date).in("student_id", students.map((s) => s.id));
-      (att || []).forEach((a) => existing.set(a.student_id, a.status));
-    }
-  }
+  const [{ data: list }, { data: att }] = await Promise.all([
+    db().from("ahbab").select("id,name").order("name"),
+    db().from("attendance").select("ahbab_id,status").eq("date", date),
+  ]);
+  const existing = new Map((att || []).map((a) => [a.ahbab_id, a.status]));
   return (
     <>
-      <h1>{t("attendance")}</h1>
+      <h1>Attendance</h1>
       <form className="card row" method="get">
-        <label>{t("class")}
-          <select name="class" defaultValue={classId} required><option value="">{t("pickClass")}</option>
-            {(classes || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
-        <label>{t("date")}<input type="date" name="date" defaultValue={date} /></label>
-        <button className="btn">{t("load")}</button>
+        <label>Date<input type="date" name="date" defaultValue={date} /></label>
+        <button className="btn">Load</button>
       </form>
-      {sp.saved && <p className="ok">✓ {t("saved")}</p>}
-      {classId && (students.length === 0 ? <p>{t("noStudents")}</p> : (
+      {sp.saved && <p className="ok">✓ Saved</p>}
+      {!list?.length ? <p>No ahbab registered yet.</p> : (
         <form action={saveAttendance} className="card">
           <input type="hidden" name="date" value={date} />
-          <input type="hidden" name="class" value={classId} />
-          {students.map((s) => (
-            <div key={s.id} style={{ padding: ".6rem 0", borderBottom: "1px solid var(--line)" }}>
-              <div style={{ marginBottom: ".3rem" }}>{s.name}</div>
+          {list.map((a) => (
+            <div key={a.id} style={{ padding: ".6rem 0", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", flexWrap: "wrap" }}>
+              <span>{a.name}</span>
               <div className="seg">
-                {STATUSES.map((st) => (
-                  <label key={st}><input type="radio" name={`st_${s.id}`} value={st} defaultChecked={(existing.get(s.id) || "present") === st} />{t(st)}</label>
+                {(["present", "absent"] as const).map((st) => (
+                  <label key={st}><input type="radio" name={`st_${a.id}`} value={st} defaultChecked={existing.get(a.id) === st} />{st === "present" ? "Present" : "Absent"}</label>
                 ))}
               </div>
             </div>
           ))}
-          <p><button className="btn">{t("save")}</button></p>
+          <p><button className="btn">Save</button></p>
         </form>
-      ))}
+      )}
     </>
   );
 }
