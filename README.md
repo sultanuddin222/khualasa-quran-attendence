@@ -2,7 +2,7 @@
 
 A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built with Next.js, hosted free on Vercel, with a free Supabase Postgres database.
 
-**Features:** admin/teacher login, manage classes, students and teachers, mark daily attendance (present / absent / late / leave), reports with date range and CSV download, English and Urdu (RTL) toggle in the header.
+**Features:** admin/teacher login, manage classes, students and teachers, mark daily attendance (present / absent / late / leave), reports with date range and CSV download, English UI. Urdu labels exist but are switched off: set `URDU_ENABLED = true` in `lib/i18n.ts` to bring back the language toggle.
 
 ## Setup (about 10 minutes)
 
@@ -42,4 +42,4 @@ npm run dev
 ## Notes
 - All database access happens on the server with the service role key, and row level security blocks the public API.
 - Teachers can mark attendance and add students. Only admins can delete records or manage classes and teachers.
-- Urdu labels live in `lib/i18n.ts`. Edit them there.
+- Urdu labels live in `lib/i18n.ts` (currently disabled via `URDU_ENABLED`).

@@ -28,7 +28,11 @@ const dict = {
 };
 export type Key = keyof typeof dict.en;
 
+// Urdu is switched off for now. Set to true to bring back Urdu and the header toggle.
+export const URDU_ENABLED = false;
+
 export async function getLang(): Promise<Lang> {
+  if (!URDU_ENABLED) return "en";
   return (await cookies()).get("lang")?.value === "ur" ? "ur" : "en";
 }
 

@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
-import { getT } from "@/lib/i18n";
+import { getT, URDU_ENABLED } from "@/lib/i18n";
 import { logout, toggleLang } from "./actions";
 
 export const metadata: Metadata = { title: "Khulasa Quran Attendance" };
@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {s.role === "admin" && <Link href="/teachers">{t("teachers")}</Link>}
             </>
           )}
-          <form action={toggleLang}><button>{t("language")}</button></form>
+          {URDU_ENABLED && <form action={toggleLang}><button>{t("language")}</button></form>}
           {s && <form action={logout}><button>{t("logout")}</button></form>}
         </header>
         <main>{children}</main>
