@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { eventStats } from "@/lib/stats";
 import AssignList from "./AssignList";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const { data: ev } = await db().from("events").select("*").eq("id", id).maybeSingle();
   if (!ev) notFound();
+  const st = await eventStats(ev);
   const [{ data: list }, { data: assigned }] = await Promise.all([
     db().from("ahbab").select("id,name,phone").order("name"),
     db().from("event_ahbab").select("ahbab_id").eq("event_id", id),
@@ -19,7 +21,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     <>
       <h1>{ev.name} <span className="muted">{ev.date} → {ev.end_date}</span></h1>
       <div className="card">
-        <p><b>{(assigned || []).length}</b> Ahbab assigned</p>
+        <div className="stats" style={{ marginBottom: ".8rem" }}>
+          <div className="stat"><b>{st.assigned}</b>Ahbab assigned</div>
+          <div className="stat"><b>{st.regular}</b>Coming regularly<div className="muted">Present on {st.need}+ of {st.elapsed} day{st.elapsed === 1 ? "" : "s"} so far</div></div>
+          <div className="stat"><b>{st.presentToday}</b>Present today</div>
+        </div>
         {(ev.start_time || ev.end_time) && <p>Timings: {ev.start_time?.slice(0, 5) || "—"} to {ev.end_time?.slice(0, 5) || "—"}</p>}
         {ev.location && <p>Location: {ev.location}</p>}
         {ev.speaker && <p>Speaker: {ev.speaker}</p>}
