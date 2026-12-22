@@ -1,30 +1,34 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { today } from "@/lib/util";
 import { createEvent, deleteEvent } from "../actions";
+import EventForm from "./EventForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function Events() {
+export default async function Events({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   await requireUser();
-  const { data } = await db().from("events").select("id,name,date").order("date", { ascending: false });
+  const sp = await searchParams;
+  const [{ data }, { data: links }] = await Promise.all([
+    db().from("events").select("id,name,date,end_date,location").order("date", { ascending: false }),
+    db().from("event_ahbab").select("event_id"),
+  ]);
+  const counts = new Map<string, number>();
+  (links || []).forEach((l) => counts.set(l.event_id, (counts.get(l.event_id) || 0) + 1));
   return (
     <>
-      <h1>Create Event</h1>
-      <form action={createEvent} className="card row">
-        <label>Event name<input name="name" required /></label>
-        <label>Date<input type="date" name="date" defaultValue={today()} required /></label>
-        <button className="btn">Create &amp; take attendance</button>
-      </form>
+      <h1>Events</h1>
+      {sp.new ? <><h2>Create Event</h2><EventForm action={createEvent} submit="Create event" /></> : <p><Link className="btn" style={{ textDecoration: "none", display: "inline-block" }} href="/events?new=1">+ Create Event</Link></p>}
       <div className="card table-wrap"><table>
-        <thead><tr><th>Event</th><th>Date</th><th /><th /></tr></thead>
+        <thead><tr><th>Event</th><th>Dates</th><th>Location</th><th>Ahbab</th><th /><th /></tr></thead>
         <tbody>
           {(data || []).map((e) => (
-            <tr key={e.id}><td>{e.name}</td><td>{e.date}</td>
-              <td><Link href={`/attendance?event=${e.id}`}>Take attendance</Link></td>
+            <tr key={e.id}><td><Link href={`/events/${e.id}`}>{e.name}</Link></td>
+              <td>{e.date}{e.end_date !== e.date && ` → ${e.end_date}`}</td><td>{e.location || "—"}</td><td>{counts.get(e.id) || 0}</td>
+              <td><Link href={`/attendance?event=${e.id}`}>Attendance</Link></td>
               <td><form action={deleteEvent}><input type="hidden" name="id" value={e.id} /><button className="btn danger sm">Delete</button></form></td></tr>
           ))}
+          {!data?.length && <tr><td colSpan={6}>No events yet.</td></tr>}
         </tbody>
       </table></div>
     </>

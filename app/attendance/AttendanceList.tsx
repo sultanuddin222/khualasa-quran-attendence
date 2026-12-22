@@ -4,7 +4,7 @@ import { setPresent } from "../actions";
 
 type A = { id: string; name: string; phone: string | null };
 
-export default function AttendanceList({ eventId, ahbab, presentIds }: { eventId: string; ahbab: A[]; presentIds: string[] }) {
+export default function AttendanceList({ eventId, day, ahbab, presentIds }: { eventId: string; day: string; ahbab: A[]; presentIds: string[] }) {
   const [present, setPresentSet] = useState(() => new Set(presentIds));
   const [q, setQ] = useState("");
   const [failed, setFailed] = useState(false);
@@ -20,7 +20,7 @@ export default function AttendanceList({ eventId, ahbab, presentIds }: { eventId
     const next = !present.has(id);
     setFailed(false);
     setPresentSet((p) => { const n = new Set(p); next ? n.add(id) : n.delete(id); return n; }); // optimistic
-    setPresent(eventId, id, next).then((r) => { if (!r.ok) throw 0; }).catch(() => {
+    setPresent(eventId, id, day, next).then((r) => { if (!r.ok) throw 0; }).catch(() => {
       setFailed(true);
       setPresentSet((p) => { const n = new Set(p); next ? n.delete(id) : n.add(id); return n; }); // roll back
     });

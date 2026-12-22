@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import AssignList from "./AssignList";
+
+export const dynamic = "force-dynamic";
+
+export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireUser();
+  const { id } = await params;
+  const { data: ev } = await db().from("events").select("*").eq("id", id).maybeSingle();
+  if (!ev) notFound();
+  const [{ data: list }, { data: assigned }] = await Promise.all([
+    db().from("ahbab").select("id,name,phone").order("name"),
+    db().from("event_ahbab").select("ahbab_id").eq("event_id", id),
+  ]);
+  return (
+    <>
+      <h1>{ev.name} <span className="muted">{ev.date} → {ev.end_date}</span></h1>
+      <div className="card">
+        <p><b>{(assigned || []).length}</b> Ahbab assigned</p>
+        {ev.time && <p>Time: {ev.time}</p>}
+        {ev.location && <p>Location: {ev.location}</p>}
+        {ev.speaker && <p>Speaker: {ev.speaker}</p>}
+        {ev.description && <p>{ev.description}</p>}
+        {ev.notes && <p className="muted" style={{ whiteSpace: "pre-wrap" }}>Notes: {ev.notes}</p>}
+        <p><Link href={`/events/${id}/edit`}>Edit event</Link> · <Link href={`/attendance?event=${id}`}>Take attendance →</Link> · <Link href="/register">Register a new Ahbab</Link></p>
+      </div>
+      <AssignList eventId={id} ahbab={list || []} assignedIds={(assigned || []).map((a) => a.ahbab_id)} />
+    </>
+  );
+}

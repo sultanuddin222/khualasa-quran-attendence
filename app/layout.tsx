@@ -18,7 +18,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <>
               <Link href="/register">+ New registration</Link>
               <Link href="/">Dashboard</Link>
-              <Link href="/events">Create Event</Link>
+              <Link href="/events">Events</Link>
               <Link href="/attendance">Attendance</Link>
               <Link href="/ahbab">Ahbab</Link>
               <form action={logout}><button>Log out</button></form>
