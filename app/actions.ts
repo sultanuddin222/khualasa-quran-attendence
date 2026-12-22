@@ -94,10 +94,16 @@ export async function updateAhbab(fd: FormData): Promise<AhbabFormError | void> 
   redirect("/ahbab?saved=1");
 }
 
-export async function deleteAhbab(fd: FormData) {
+export async function deleteAhbab(ids: string[]) {
   await requireUser();
-  await must(db().from("ahbab").delete().eq("id", String(fd.get("id"))));
-  revalidatePath("/ahbab");
+  let ok = true;
+  // In batches, because the ids travel in the request URL.
+  for (let i = 0; ok && i < ids.length; i += 100) {
+    const { error } = await db().from("ahbab").delete().in("id", ids.slice(i, i + 100));
+    ok = !error;
+  }
+  revalidatePath("/", "layout");
+  return { ok };
 }
 
 function eventFields(fd: FormData) {

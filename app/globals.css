@@ -12,7 +12,7 @@ input, select, button.btn, textarea { font:inherit; padding:.6rem .7rem; border:
 button.btn { background:var(--g); color:#fff; border-color:var(--g); cursor:pointer; }
 button.btn.danger { background:var(--red); border-color:var(--red); }
 button.btn.sm { padding:.3rem .6rem; }
-form.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:end; }
+form.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:flex-end; }
 form.row label { display:flex; flex-direction:column; font-size:.85rem; gap:.2rem; }
 table { width:100%; border-collapse:collapse; }
 th, td { text-align:start; padding:.5rem .4rem; border-bottom:1px solid var(--line); }
@@ -40,3 +40,20 @@ th, td { text-align:start; padding:.5rem .4rem; border-bottom:1px solid var(--li
 .card.ev b { font-size:1.8rem; }
 .card.ev.add { align-items:center; justify-content:center; color:var(--g); }
 h2 { font-size:1.15rem; }
+button.btn:disabled { opacity:.5; cursor:default; }
+.pick { display:flex; padding:.4rem; cursor:pointer; }
+.pick input { width:1.2rem; height:1.2rem; }
+.btn-link { display:inline-block; padding:.3rem .7rem; border:1px solid var(--g); border-radius:8px; text-decoration:none; }
+.ahbab .nm { font-weight:600; }
+.ahbab .num { white-space:nowrap; }
+/* Phones: one compact block per Ahbab, so Edit is never pushed off the screen. */
+@media (max-width:600px) {
+  .ahbab, .ahbab tbody { display:block; }
+  .ahbab thead { display:none; }
+  .ahbab tr { display:grid; grid-template-columns:auto 1fr auto; column-gap:.5rem; padding:.6rem 0; border-bottom:1px solid var(--line); }
+  .ahbab tr.empty { display:block; }
+  .ahbab td { border:0; padding:.1rem 0; grid-column:2; overflow-wrap:anywhere; }
+  .ahbab td:first-child { grid-column:1; grid-row:1 / span 4; }
+  .ahbab td:last-child { grid-column:3; grid-row:1 / span 4; align-self:center; }
+  .ahbab td[data-label]::before { content:attr(data-label); color:#6b7a73; }
+}
