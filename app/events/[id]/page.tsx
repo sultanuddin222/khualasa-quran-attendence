@@ -33,7 +33,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         {ev.speaker && <p>Mudaris: {ev.speaker}</p>}
         {ev.description && <p>{ev.description}</p>}
         {ev.notes && <p className="muted" style={{ whiteSpace: "pre-wrap" }}>Notes: {ev.notes}</p>}
-        <p><Link href={`/events/${id}/edit`}>Edit event</Link> · <Link href={`/attendance?event=${id}`}>Take attendance →</Link> · <Link href="/register">Register a new Ahbab</Link></p>
+        <p><Link href={`/events/${id}/edit`}>Edit event</Link> · <Link href={`/attendance?event=${id}`}>Take attendance →</Link> · <Link href={`/register?event=${id}`}>Register a new Ahbab</Link></p>
         <DeleteEvent id={id} name={ev.name} />
       </div>
       <AssignList eventId={id} ahbab={list} assignedIds={assigned.map((a) => a.ahbab_id)} savedSize={await savedSize()} />

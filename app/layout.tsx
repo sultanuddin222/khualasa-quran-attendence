@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { logout } from "./actions";
+import RegisterLink from "./RegisterLink";
 
 export const metadata: Metadata = { title: "Khulasa Quran Attendance" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -16,7 +17,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <span className="brand">Khulasa Quran Attendance</span>
           {s && (
             <>
-              <Link href="/register">+ New registration</Link>
+              <RegisterLink />
               <Link href="/">Dashboard</Link>
               <Link href="/events">Events</Link>
               <Link href="/attendance">Attendance</Link>

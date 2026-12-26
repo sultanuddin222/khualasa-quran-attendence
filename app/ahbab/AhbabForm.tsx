@@ -11,7 +11,7 @@ type Props = {
   id?: string;
   back?: string; // the list page to return to after saving
   values?: Record<string, string>;
-  assigned?: string[];
+  assigned?: string[]; // events ticked to begin with
 };
 
 export default async function AhbabForm({ action, submit, another, id, back, values = {}, assigned = [] }: Props) {
@@ -37,7 +37,8 @@ export default async function AhbabForm({ action, submit, another, id, back, val
         <legend>Assigned events</legend>
         {events.map((e) => (
           <label key={e.id} style={{ display: "flex", gap: ".5rem", padding: ".4rem 0", alignItems: "center" }}>
-            <input type="checkbox" name="events" value={e.id} defaultChecked={assigned.includes(e.id)} />
+            {/* autoComplete off: a browser reload must not bring back old ticks */}
+            <input type="checkbox" name="events" value={e.id} defaultChecked={assigned.includes(e.id)} autoComplete="off" />
             <span>{e.name} <span className="muted">{e.date} → {e.end_date}</span></span>
           </label>
         ))}
