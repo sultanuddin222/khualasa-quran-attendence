@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 type Props = { name: string; value: string; today: string; event: { id: string; name: string; date: string; end_date: string } };
 
 // Registration date when registering inside an event: only the event's own days can be picked,
-// and the line below says whether the person will be marked Present.
+// and the line below says which day the person will be marked Present for.
 export default function EventDate({ name, value, today, event }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [day, setDay] = useState(value);
@@ -22,7 +22,6 @@ export default function EventDate({ name, value, today, event }: Props) {
   }, [event.id]);
 
   const note = !day ? (today > event.end_date ? `${event.name} ended on ${event.end_date}. Pick the day they came.` : "Pick one of the event's days.")
-    : day > today ? `${day} has not come yet, so they will be added to ${event.name} but not marked Present.`
     : `They will be marked Present in ${event.name} on ${day}.`;
   return (
     <>

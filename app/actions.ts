@@ -73,27 +73,26 @@ export async function registerAhbab(fd: FormData): Promise<AhbabFormResult | voi
   if (taken) return numberTaken(taken);
   const events = fd.getAll("events").map(String);
   const registered_on = f.registered_on || today();
-  // Registering inside an event: the date is one of its days, and counts as attendance once that day has come.
+  // Registering inside an event: the date is one of its days, and they are marked Present for it, even if it is still to come.
   const within = events.find((e) => e === fd.get("within"));
   const event = within ? await must(db().from("events").select("id,name,date,end_date").eq("id", within).maybeSingle()) : null;
   if (within && !event) return { message: "This event was deleted by another admin." };
   if (event && (registered_on < event.date || registered_on > event.end_date)) {
     return { message: `The registration date has to be within ${event.name}: ${event.date} to ${event.end_date}.` };
   }
-  const present = event && registered_on <= today() ? event : null;
   const { data, error } = await db().from("ahbab").insert({ ...f, registered_on, registered_by: u.name }).select("id").single();
   // Two admins can save the same number at the same moment; the database lets only one through.
   if (error?.code === UNIQUE_VIOLATION) return numberTaken(await owner());
   if (error) throw new Error(`Database error: ${error.message}`);
   try {
     if (events.length) await must(db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id }))));
-    if (present) await must(db().from("attendance").insert({ ahbab_id: data.id, event_id: present.id, date: registered_on, status: "present", marked_by: u.name }));
+    if (event) await must(db().from("attendance").insert({ ahbab_id: data.id, event_id: event.id, date: registered_on, status: "present", marked_by: u.name }));
   } catch (e) {
     await db().from("ahbab").delete().eq("id", data.id); // all or nothing, so trying again isn't refused as a taken number
     throw e;
   }
   revalidatePath("/", "layout");
-  if (fd.get("another")) return { registered: f.name, present: present ? `${present.name} on ${registered_on}` : undefined }; // stay on the form for the next person
+  if (fd.get("another")) return { registered: f.name, present: event ? `${event.name} on ${registered_on}` : undefined }; // stay on the form for the next person
   redirect("/ahbab?saved=1");
 }
 
