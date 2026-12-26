@@ -27,7 +27,7 @@ A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built wi
 
 ### 3. Start using it
 1. **Events → + Create Event**: name, start and end date, and optional details.
-2. **+ New registration**: register an Ahbab and tick their event(s), or add people from the event page.
+2. **+ New registration**: register an Ahbab and tick their event(s), or add people from the event page. Opened from an event, the registration date is limited to the event's days and the person is marked Present for that day.
 3. **Attendance**: pick the event and day, then tap Present.
 4. **Ahbab**: search and filter by event, gender, age, registration date or address, then export the result to Excel or CSV.
 

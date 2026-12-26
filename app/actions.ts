@@ -50,7 +50,7 @@ function missing(f: { name: string; phone: string }): AhbabFormError | undefined
 }
 
 export type AhbabFormError = { message: string; existing?: { id: string; name: string } };
-export type AhbabFormResult = AhbabFormError | { registered: string };
+export type AhbabFormResult = AhbabFormError | { registered: string; present?: string };
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -71,14 +71,29 @@ export async function registerAhbab(fd: FormData): Promise<AhbabFormResult | voi
   const owner = async () => (key ? (await allNumbers()).find((a) => mobileKey(a.phone) === key) : undefined);
   const taken = await owner();
   if (taken) return numberTaken(taken);
-  const { data, error } = await db().from("ahbab").insert({ ...f, registered_on: f.registered_on || today(), registered_by: u.name }).select("id").single();
+  const events = fd.getAll("events").map(String);
+  const registered_on = f.registered_on || today();
+  // Registering inside an event: the date is one of its days, and counts as attendance once that day has come.
+  const within = events.find((e) => e === fd.get("within"));
+  const event = within ? await must(db().from("events").select("id,name,date,end_date").eq("id", within).maybeSingle()) : null;
+  if (within && !event) return { message: "This event was deleted by another admin." };
+  if (event && (registered_on < event.date || registered_on > event.end_date)) {
+    return { message: `The registration date has to be within ${event.name}: ${event.date} to ${event.end_date}.` };
+  }
+  const present = event && registered_on <= today() ? event : null;
+  const { data, error } = await db().from("ahbab").insert({ ...f, registered_on, registered_by: u.name }).select("id").single();
   // Two admins can save the same number at the same moment; the database lets only one through.
   if (error?.code === UNIQUE_VIOLATION) return numberTaken(await owner());
   if (error) throw new Error(`Database error: ${error.message}`);
-  const events = fd.getAll("events").map(String);
-  if (events.length) await must(db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id }))));
+  try {
+    if (events.length) await must(db().from("event_ahbab").insert(events.map((event_id) => ({ event_id, ahbab_id: data.id }))));
+    if (present) await must(db().from("attendance").insert({ ahbab_id: data.id, event_id: present.id, date: registered_on, status: "present", marked_by: u.name }));
+  } catch (e) {
+    await db().from("ahbab").delete().eq("id", data.id); // all or nothing, so trying again isn't refused as a taken number
+    throw e;
+  }
   revalidatePath("/", "layout");
-  if (fd.get("another")) return { registered: f.name }; // stay on the form for the next person
+  if (fd.get("another")) return { registered: f.name, present: present ? `${present.name} on ${registered_on}` : undefined }; // stay on the form for the next person
   redirect("/ahbab?saved=1");
 }
 

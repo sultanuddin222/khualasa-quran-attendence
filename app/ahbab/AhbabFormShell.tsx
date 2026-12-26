@@ -42,7 +42,7 @@ export default function AhbabFormShell({ action, submit, another, children }: {
       });
     }}>
       {result && "registered" in result && (
-        <div className="ok" role="status">✓ {result.registered} is registered. You can enter the next person.</div>
+        <div className="ok" role="status">✓ {result.registered} is registered{result.present && ` and marked Present in ${result.present}`}. You can enter the next person.</div>
       )}
       {children}
       {result && "message" in result && (

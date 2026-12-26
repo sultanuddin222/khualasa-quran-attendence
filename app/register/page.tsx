@@ -6,12 +6,11 @@ export const dynamic = "force-dynamic";
 
 export default async function Register({ searchParams }: { searchParams: Promise<{ event?: string | string[] }> }) {
   await requireUser();
-  // Coming from an event, that event is ticked. Otherwise none is.
-  const events = [(await searchParams).event || []].flat();
+  const event = [(await searchParams).event].flat()[0];
   return (
     <>
       <h1>New registration</h1>
-      <AhbabForm key={events.join()} action={registerAhbab} submit="Register" another="Register and add another" assigned={events} />
+      <AhbabForm key={event} action={registerAhbab} submit="Register" another="Register and add another" within={event} />
     </>
   );
 }
