@@ -43,6 +43,10 @@ h2 { font-size:1.15rem; }
 button.btn:disabled { opacity:.5; cursor:default; }
 .pick { display:flex; padding:.4rem; cursor:pointer; }
 .pick input { width:1.2rem; height:1.2rem; }
+.pick.all { align-items:center; gap:.4rem; padding-inline-start:0; }
+button.link { background:none; border:0; padding:0; font:inherit; color:var(--g); text-decoration:underline; cursor:pointer; }
+.pager button.danger { color:#fff; background:var(--red); border-color:var(--red); }
+.pager button:disabled { opacity:.5; cursor:default; }
 .btn-link { display:inline-block; padding:.3rem .7rem; border:1px solid var(--g); border-radius:8px; text-decoration:none; }
 .ahbab .nm { font-weight:600; }
 .ahbab .num { white-space:nowrap; }

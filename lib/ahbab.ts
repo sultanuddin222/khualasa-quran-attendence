@@ -10,5 +10,5 @@ export async function findAhbab(filters: Filters) {
   ]);
   const eventIds = new Map<string, string[]>();
   links.forEach((l) => { const mine = eventIds.get(l.ahbab_id); if (mine) mine.push(l.event_id); else eventIds.set(l.ahbab_id, [l.event_id]); });
-  return { found: everyone.filter((a) => passes(a, filters, eventIds)), total: everyone.length, events, eventIds };
+  return { found: everyone.filter((a) => passes(a, filters, eventIds)), events, eventIds };
 }

@@ -2,9 +2,11 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { timingSafeEqual } from "crypto";
+import { findAhbab } from "@/lib/ahbab";
 import { all, db, must } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
 import { FORM_FIELDS } from "@/lib/fields";
+import { readFilters } from "@/lib/filters";
 import { mobileKey } from "@/lib/mobile";
 import { listQuery, readList } from "@/lib/paging";
 import { today } from "@/lib/util";
@@ -108,6 +110,13 @@ export async function updateAhbab(fd: FormData): Promise<AhbabFormError | void> 
   // Back to the same search and page. Only known values are read, so this can't lead elsewhere.
   const back = listQuery(readList(Object.fromEntries(new URLSearchParams(String(fd.get("back") || "")))));
   redirect(`/ahbab?${back && `${back}&`}saved=1`);
+}
+
+// Everyone matching the search and filters, on every page of the list.
+export async function matchingAhbab(query: string) {
+  await requireUser();
+  const { found } = await findAhbab(readFilters(Object.fromEntries(new URLSearchParams(query))));
+  return found.map(({ id, name }) => ({ id, name }));
 }
 
 export async function deleteAhbab(ids: string[]) {
