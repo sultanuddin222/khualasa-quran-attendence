@@ -165,6 +165,7 @@ export async function deleteEvent(fd: FormData) {
   await requireUser();
   await must(db().from("events").delete().eq("id", String(fd.get("id"))));
   revalidatePath("/", "layout");
+  redirect("/events?deleted=1");
 }
 
 // One tap = one save. Present adds a row, un-ticking removes it.
