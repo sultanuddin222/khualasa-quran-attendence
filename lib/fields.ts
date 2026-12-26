@@ -1,4 +1,4 @@
-// Fields of the "New registration" form (copied from the Google Form).
+// Fields of the "New registration" form (first copied from the Google Form).
 // Edit this list to add/remove questions: answers are stored in the ahbab.details
 // JSON column, so no SQL change is needed.
 export type Field = {
@@ -8,14 +8,17 @@ export type Field = {
   options?: string[];
   required?: boolean;
   defaultToday?: boolean; // date fields: prefill with today, still editable
+  offForm?: boolean; // no longer asked; answers saved earlier stay in the filters and exports
 };
 
 export const FIELDS: Field[] = [
-  { key: "registered_on", label: "Registration date", type: "date", defaultToday: true, required: true },
+  { key: "registered_on", label: "Registration date", type: "date", defaultToday: true },
   { key: "name", label: "Name", required: true },
-  { key: "gender", label: "Gender", type: "select", options: ["Male", "Female"], required: true },
-  { key: "age", label: "Age", type: "number", required: true },
+  { key: "gender", label: "Gender", type: "select", options: ["Male", "Female"], offForm: true },
+  { key: "age", label: "Age", type: "number" },
   { key: "phone", label: "Mobile Number", type: "tel", required: true },
-  { key: "address", label: "Address", type: "textarea", required: true },
-  { key: "heard_from", label: "How did you hear about this course?", required: true },
+  { key: "address", label: "Address", type: "textarea" },
+  { key: "heard_from", label: "How did you hear about this course?" },
 ];
+
+export const FORM_FIELDS = FIELDS.filter((f) => !f.offForm);
