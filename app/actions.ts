@@ -5,6 +5,7 @@ import { timingSafeEqual } from "crypto";
 import { findAhbab } from "@/lib/ahbab";
 import { all, db, must } from "@/lib/db";
 import { clearSession, requireUser, setSession } from "@/lib/auth";
+import { typedDelete } from "@/lib/confirm";
 import { FORM_FIELDS } from "@/lib/fields";
 import { readFilters } from "@/lib/filters";
 import { mobileKey } from "@/lib/mobile";
@@ -188,6 +189,7 @@ export async function setAssigned(eventId: string, ahbabId: string, assigned: bo
 
 export async function deleteEvent(fd: FormData) {
   await requireUser();
+  if (!typedDelete(fd.get("confirm"))) return;
   await must(db().from("events").delete().eq("id", String(fd.get("id"))));
   revalidatePath("/", "layout");
   redirect("/events?deleted=1");
