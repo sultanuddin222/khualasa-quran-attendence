@@ -1,6 +1,6 @@
 -- Fresh setup: run this in Supabase -> SQL Editor.
 -- (If you already ran older versions, run migration_ahbab.sql, migration_events.sql
---  migration_event_dates.sql and migration_unique_mobile.sql in that order instead.)
+--  migration_event_dates.sql, migration_unique_mobile.sql and migration_settings.sql in that order instead.)
 create extension if not exists pgcrypto;
 
 create table if not exists ahbab (
@@ -51,8 +51,17 @@ create table if not exists attendance (
 );
 create index if not exists idx_attendance_event on attendance(event_id);
 
+-- Switches on the Settings page, shared by all admins.
+create table if not exists settings (
+  key text primary key,
+  value jsonb not null,
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+
 -- The app talks to the database only from the server, so lock the public API.
 alter table ahbab enable row level security;
 alter table events enable row level security;
 alter table event_ahbab enable row level security;
 alter table attendance enable row level security;
+alter table settings enable row level security;

@@ -22,6 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/events">Events</Link>
               <Link href="/attendance">Attendance</Link>
               <Link href="/ahbab">Ahbab</Link>
+              <Link href="/settings">Settings</Link>
               <form action={logout}><button>Log out</button></form>
             </>
           )}

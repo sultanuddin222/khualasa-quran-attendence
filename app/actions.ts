@@ -10,7 +10,9 @@ import { FORM_FIELDS } from "@/lib/fields";
 import { readFilters } from "@/lib/filters";
 import { mobileKey } from "@/lib/mobile";
 import { listQuery, readList } from "@/lib/paging";
+import { isSetting } from "@/lib/settings";
 import { today } from "@/lib/util";
+import { welcomeLink, type Welcome } from "@/lib/whatsapp";
 
 export async function logout() {
   await clearSession();
@@ -53,7 +55,7 @@ function missing(f: ReturnType<typeof ahbabFields>, noPhone: boolean): AhbabForm
 }
 
 export type AhbabFormError = { message: string; existing?: { id: string; name: string } };
-export type AhbabFormResult = AhbabFormError | { registered: string; present?: string };
+export type AhbabFormResult = AhbabFormError | { registered: string; present?: string; whatsapp?: Welcome };
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -95,8 +97,11 @@ export async function registerAhbab(fd: FormData): Promise<AhbabFormResult | voi
     throw e;
   }
   revalidatePath("/", "layout");
-  if (fd.get("another")) return { registered: f.name, present: event ? `${event.name} on ${registered_on}` : undefined }; // stay on the form for the next person
-  redirect("/ahbab?saved=1");
+  if (fd.get("another")) { // stay on the form for the next person
+    const whatsapp = await welcomeLink(data.id).catch(() => undefined); // they are saved already, so this must not look like a failure
+    return { registered: f.name, present: event ? `${event.name} on ${registered_on}` : undefined, whatsapp };
+  }
+  redirect(`/ahbab?saved=1&new=${data.id}`);
 }
 
 export async function updateAhbab(fd: FormData): Promise<AhbabFormError | void> {
@@ -202,5 +207,13 @@ export async function setPresent(eventId: string, ahbabId: string, date: string,
   const { error } = present
     ? await q.upsert({ ahbab_id: ahbabId, event_id: eventId, date, status: "present", marked_by: u.name }, { onConflict: "event_id,ahbab_id,date" })
     : await q.delete().eq("event_id", eventId).eq("ahbab_id", ahbabId).eq("date", date);
+  return { ok: !error };
+}
+
+export async function setSetting(key: string, on: boolean) {
+  const u = await requireUser();
+  if (!isSetting(key) || typeof on !== "boolean") return { ok: false };
+  const { error } = await db().from("settings").upsert({ key, value: on, updated_by: u.name, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  revalidatePath("/", "layout");
   return { ok: !error };
 }

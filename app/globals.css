@@ -40,6 +40,10 @@ th, td { text-align:start; padding:.5rem .4rem; border-bottom:1px solid var(--li
 .card.ev b { font-size:1.8rem; }
 .card.ev.add { align-items:center; justify-content:center; color:var(--g); }
 h2 { font-size:1.15rem; }
+.setting { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.switch { font:inherit; min-width:4.2rem; padding:.5rem 1rem; border:2px solid var(--line); border-radius:999px; background:#fff; color:#6b7a73; cursor:pointer; }
+.switch[aria-checked=true] { background:var(--g); border-color:var(--g); color:#fff; }
+.btn.whatsapp { background:#128c4b; border-color:#128c4b; overflow-wrap:anywhere; }
 .actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:1rem; }
 dialog.confirm { width:min(420px, calc(100vw - 2rem)); border:0; border-radius:12px; padding:1.2rem; color:inherit; text-align:start; overflow-wrap:anywhere; }
 dialog.confirm::backdrop { background:rgb(0 0 0 / .5); }

@@ -32,7 +32,7 @@ A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built wi
 4. **Ahbab**: search and filter by event, gender, age, registration date or address, then export the result to Excel or CSV.
 
 ### Updating an older database
-Run the ones you have not run yet from `supabase/`, in this order: `migration_ahbab.sql`, `migration_events.sql`, `migration_event_dates.sql`, `migration_unique_mobile.sql`. The last one stops if two Ahbab already share a number; `check_duplicate_mobiles.sql` lists them.
+Run the ones you have not run yet from `supabase/`, in this order: `migration_ahbab.sql`, `migration_events.sql`, `migration_event_dates.sql`, `migration_unique_mobile.sql`, `migration_settings.sql`. `migration_unique_mobile.sql` stops if two Ahbab already share a number; `check_duplicate_mobiles.sql` lists them.
 
 ## Local development
 ```bash
@@ -44,5 +44,6 @@ npm run dev
 ## Notes
 - All database access happens on the server with the secret key, and row level security blocks the public API.
 - All admins have the same access.
+- After a registration, "Send WhatsApp" opens WhatsApp on the admin's own device with a message ready to send. The wording is in `lib/whatsapp.ts`; **Settings** turns it on or off for all admins.
 - Registration questions live in `lib/fields.ts`. The highlighted name, mobile number and address part of the form is `app/ahbab/ContactFields.tsx`.
 - "Coming regularly" (present on at least half of the event's days so far) is defined in `lib/stats.ts`.

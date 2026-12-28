@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import type { AhbabFormResult } from "../actions";
+import WhatsAppButton from "./WhatsAppButton";
 
 // The next person usually comes to the same event on the same day, so these stay filled in.
 const KEEP = ["events", "registered_on"];
@@ -44,7 +45,10 @@ export default function AhbabFormShell({ action, submit, another, children }: {
       });
     }}>
       {result && "registered" in result && (
-        <div className="ok" role="status">✓ {result.registered} is registered{result.present && ` and marked Present in ${result.present}`}. You can enter the next person.</div>
+        <div className="ok" role="status">
+          ✓ {result.registered} is registered{result.present && ` and marked Present in ${result.present}`}. You can enter the next person.
+          {result.whatsapp && <div className="actions"><WhatsAppButton to={result.whatsapp} /></div>}
+        </div>
       )}
       {children}
       {result && "message" in result && (
