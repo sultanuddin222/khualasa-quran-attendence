@@ -21,7 +21,9 @@ export default function AhbabFormShell({ action, submit, another, children }: {
   function clearForNext() {
     for (const el of Array.from(form.current?.elements || [])) {
       if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) continue;
-      if (el.type !== "hidden" && !KEEP.includes(el.name)) el.value = "";
+      if (el.type === "hidden" || KEEP.includes(el.name)) continue;
+      if (!(el instanceof HTMLInputElement && el.type === "checkbox")) el.value = "";
+      else if (el.checked) el.click(); // a click, so the form reacts to it as well
     }
     window.scrollTo(0, 0);
     form.current?.querySelector<HTMLInputElement>("[name=name]")?.focus({ preventScroll: true });

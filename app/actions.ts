@@ -41,12 +41,14 @@ export async function login(_: unknown, fd: FormData) {
 function ahbabFields(fd: FormData) {
   const details: Record<string, string> = {};
   for (const f of FORM_FIELDS) details[f.key] = String(fd.get(f.key) || "").trim();
+  if (fd.get("no_phone")) details.phone = "";
   return { name: details.name, phone: details.phone, details, registered_on: details.registered_on };
 }
 
-function missing(f: { name: string; phone: string }): AhbabFormError | undefined {
+function missing(f: ReturnType<typeof ahbabFields>, noPhone: boolean): AhbabFormError | undefined {
   if (!f.name) return { message: "Please enter a name." };
-  if (!f.phone) return { message: "Please enter a mobile number." };
+  if (noPhone && !f.details.address) return { message: "Please add the complete address, because there is no phone." };
+  if (!noPhone && !f.phone) return { message: "Please enter a mobile number, or tick \"Don't have a phone\"." };
 }
 
 export type AhbabFormError = { message: string; existing?: { id: string; name: string } };
@@ -65,7 +67,7 @@ const allNumbers = () => all((f, t) => db().from("ahbab").select("id,name,phone"
 export async function registerAhbab(fd: FormData): Promise<AhbabFormResult | void> {
   const u = await requireUser();
   const f = ahbabFields(fd);
-  const gap = missing(f);
+  const gap = missing(f, Boolean(fd.get("no_phone")));
   if (gap) return gap;
   const key = mobileKey(f.phone);
   const owner = async () => (key ? (await allNumbers()).find((a) => mobileKey(a.phone) === key) : undefined);
@@ -100,7 +102,7 @@ export async function updateAhbab(fd: FormData): Promise<AhbabFormError | void> 
   await requireUser();
   const id = String(fd.get("id"));
   const f = ahbabFields(fd);
-  const gap = missing(f);
+  const gap = missing(f, Boolean(fd.get("no_phone")));
   if (gap) return gap;
   const key = mobileKey(f.phone);
   const people = key ? await allNumbers() : [];

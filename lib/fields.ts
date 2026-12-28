@@ -22,3 +22,9 @@ export const FIELDS: Field[] = [
 ];
 
 export const FORM_FIELDS = FIELDS.filter((f) => !f.offForm);
+
+// Name, mobile number and address have their own place at the top of the form (app/ahbab/ContactFields.tsx).
+// The other questions follow in the order above, with the registration date last, next to the events.
+const CONTACT = ["name", "phone", "address"];
+const others = FORM_FIELDS.filter((f) => !CONTACT.includes(f.key));
+export const OTHER_FIELDS = [...others.filter((f) => f.key !== "registered_on"), ...others.filter((f) => f.key === "registered_on")];

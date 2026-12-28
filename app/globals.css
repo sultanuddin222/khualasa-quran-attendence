@@ -40,6 +40,15 @@ th, td { text-align:start; padding:.5rem .4rem; border-bottom:1px solid var(--li
 .card.ev b { font-size:1.8rem; }
 .card.ev.add { align-items:center; justify-content:center; color:var(--g); }
 h2 { font-size:1.15rem; }
+.field { display:grid; gap:.2rem; }
+.important { display:grid; gap:.8rem; background:#e8f5ee; border:2px solid var(--g); border-radius:10px; padding:.9rem; }
+.important > strong, .important > span > strong { color:var(--g); }
+.field.important { gap:.4rem; }
+.phone-row { display:flex; flex-wrap:wrap; gap:.4rem .9rem; align-items:center; }
+.phone-row input[type=tel] { flex:1 1 220px; min-width:0; }
+.phone-row input:disabled { background:#eceff0; color:#6b7a73; }
+.no-phone { display:flex; gap:.5rem; align-items:center; padding:.4rem 0; cursor:pointer; }
+.no-phone input { width:1.2rem; height:1.2rem; margin:0; }
 button.btn:disabled { opacity:.5; cursor:default; }
 .pick { display:flex; padding:.4rem; cursor:pointer; }
 .pick input { width:1.2rem; height:1.2rem; }

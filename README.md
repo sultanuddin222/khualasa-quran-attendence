@@ -2,7 +2,7 @@
 
 A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built with Next.js, hosted free on Vercel, with a free Supabase Postgres database.
 
-**Features:** several admins at once, New registration for Ahbab, events with dates/timings/location/notes, assigning Ahbab to events, one-tap daily attendance per event, search by name or mobile number. Each mobile number can be registered only once.
+**Features:** several admins at once, New registration for Ahbab, events with dates/timings/location/notes, assigning Ahbab to events, one-tap daily attendance per event, search by name or mobile number. Each mobile number can be registered only once; someone without a phone is registered with their complete address instead.
 
 ## Setup (about 10 minutes)
 
@@ -44,5 +44,5 @@ npm run dev
 ## Notes
 - All database access happens on the server with the secret key, and row level security blocks the public API.
 - All admins have the same access.
-- Registration questions live in `lib/fields.ts`.
+- Registration questions live in `lib/fields.ts`. The highlighted name, mobile number and address part of the form is `app/ahbab/ContactFields.tsx`.
 - "Coming regularly" (present on at least half of the event's days so far) is defined in `lib/stats.ts`.

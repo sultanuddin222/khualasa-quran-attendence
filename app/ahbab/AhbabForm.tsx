@@ -1,8 +1,9 @@
 import { db, must } from "@/lib/db";
-import { FORM_FIELDS } from "@/lib/fields";
+import { OTHER_FIELDS } from "@/lib/fields";
 import { clampDay, today } from "@/lib/util";
 import type { AhbabFormResult } from "../actions";
 import AhbabFormShell from "./AhbabFormShell";
+import ContactFields from "./ContactFields";
 import EventDate from "./EventDate";
 
 type Props = {
@@ -25,10 +26,12 @@ export default async function AhbabForm({ action, submit, another, id, back, val
       {id && <input type="hidden" name="id" value={id} />}
       {back && <input type="hidden" name="back" value={back} />}
       {event && <input type="hidden" name="within" value={event.id} />}
-      {FORM_FIELDS.map((f) => {
+      {/* Someone saved without a number has no phone, so editing them opens with the box ticked. */}
+      <ContactFields name={values.name} phone={values.phone} address={values.address} noPhone={Boolean(id) && !values.phone} />
+      {OTHER_FIELDS.map((f) => {
         const value = values[f.key] || (f.defaultToday ? now : "");
         return (
-          <label key={f.key} style={{ display: "grid", gap: ".2rem" }}>
+          <label key={f.key} className="field">
             <span>{f.label}{f.required && " *"}</span>
             {event && f.key === "registered_on" ? (
               // After the event there is no obvious day, so none is filled in.
