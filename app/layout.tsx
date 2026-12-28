@@ -14,7 +14,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en">
       <body>
         <header>
-          <span className="brand">Khulasa Quran Attendance</span>
+          <Link href="/" className="brand">Khulasa Quran Attendance</Link>
           {s && (
             <>
               <RegisterLink />
