@@ -2,7 +2,7 @@ import { db, must } from "./db";
 
 // Switches on the Settings page, shared by all admins. Each keeps its default until someone changes it.
 export const SETTINGS = {
-  whatsapp: { label: "WhatsApp message after registration", help: "Shows a \"Send WhatsApp\" button after someone is registered and on their edit page. Nothing is sent until you press Send in WhatsApp.", initial: true },
+  whatsapp: { label: "WhatsApp messages", help: "Shows a WhatsApp button next to each Ahbab in an event. Nothing is sent until you press Send in WhatsApp.", initial: true },
 };
 export type SettingKey = keyof typeof SETTINGS;
 

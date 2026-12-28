@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { all, db, must } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { savedSize } from "@/lib/savedSize";
+import { settingOn } from "@/lib/settings";
 import { eventStats } from "@/lib/stats";
 import DeleteEvent from "../DeleteEvent";
 import AssignList from "./AssignList";
@@ -15,9 +16,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const ev = await must(db().from("events").select("*").eq("id", id).maybeSingle());
   if (!ev) notFound();
   const st = await eventStats(ev);
-  const [list, assigned] = await Promise.all([
+  const [list, assigned, whatsapp] = await Promise.all([
     all((f, t) => db().from("ahbab").select("id,name,phone").order("name").order("id").range(f, t)),
     all((f, t) => db().from("event_ahbab").select("ahbab_id").eq("event_id", id).order("ahbab_id").range(f, t)),
+    settingOn("whatsapp"),
   ]);
   return (
     <>
@@ -40,7 +42,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <DeleteEvent id={id} name={ev.name} />
         </div>
       </div>
-      <AssignList eventId={id} ahbab={list} assignedIds={assigned.map((a) => a.ahbab_id)} savedSize={await savedSize()} />
+      <AssignList eventId={id} ahbab={list} assignedIds={assigned.map((a) => a.ahbab_id)} savedSize={await savedSize()}
+        whatsapp={whatsapp ? { name: ev.name, start_time: ev.start_time, end_time: ev.end_time, location: ev.location } : undefined} />
     </>
   );
 }

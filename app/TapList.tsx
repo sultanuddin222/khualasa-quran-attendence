@@ -13,11 +13,12 @@ type Props = {
   save: (id: string, on: boolean) => Promise<{ ok: boolean }>;
   labels: { on: string; off: string };
   summary: (ticked: number) => React.ReactNode;
+  beside?: (person: Person) => React.ReactNode; // shown next to people who are ticked
 };
 
 // A searchable list of Ahbab where one tap ticks a person and saves at once.
 // Search and the summary always cover everyone, whichever page is open.
-export default function TapList({ people, onIds, savedSize, save, labels, summary }: Props) {
+export default function TapList({ people, onIds, savedSize, save, labels, summary, beside }: Props) {
   const [on, setOn] = useState(() => new Set(onIds));
   const [q, setQ] = useState("");
   const [size, setSize] = useState(savedSize);
@@ -54,10 +55,13 @@ export default function TapList({ people, onIds, savedSize, save, labels, summar
       <SizePicker size={size} onPick={(n) => { setSize(n); setAsked(1); }} />
       <div className="card" style={{ padding: 0 }}>
         {rows.map((a) => (
-          <button key={a.id} onClick={() => toggle(a.id)} className={"arow" + (on.has(a.id) ? " on" : "")} aria-pressed={on.has(a.id)}>
-            <span><span className="nm">{a.name}</span>{a.phone && <span className="muted"> {a.phone}</span>}</span>
-            <span className="tick">{on.has(a.id) ? labels.on : labels.off}</span>
-          </button>
+          <div key={a.id} className={"aline" + (on.has(a.id) ? " on" : "")}>
+            <button onClick={() => toggle(a.id)} className={"arow" + (on.has(a.id) ? " on" : "")} aria-pressed={on.has(a.id)}>
+              <span><span className="nm">{a.name}</span>{a.phone && <span className="muted"> {a.phone}</span>}</span>
+              <span className="tick">{on.has(a.id) ? labels.on : labels.off}</span>
+            </button>
+            {on.has(a.id) && beside?.(a)}
+          </div>
         ))}
         {!rows.length && <p style={{ padding: "1rem" }}>No ahbab found.</p>}
       </div>

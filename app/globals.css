@@ -43,7 +43,10 @@ h2 { font-size:1.15rem; }
 .setting { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
 .switch { font:inherit; min-width:4.2rem; padding:.5rem 1rem; border:2px solid var(--line); border-radius:999px; background:#fff; color:#6b7a73; cursor:pointer; }
 .switch[aria-checked=true] { background:var(--g); border-color:var(--g); color:#fff; }
-.btn.whatsapp { background:#128c4b; border-color:#128c4b; overflow-wrap:anywhere; }
+.aline { display:flex; align-items:center; border-bottom:1px solid var(--line); }
+.aline .arow { flex:1; min-width:0; border-bottom:0; }
+.aline.on { background:#e8f5ee; }
+.btn.whatsapp { background:#128c4b; border-color:#128c4b; padding:.4rem .7rem; margin-inline-end:.8rem; }
 .actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:1rem; }
 dialog.confirm { width:min(420px, calc(100vw - 2rem)); border:0; border-radius:12px; padding:1.2rem; color:inherit; text-align:start; overflow-wrap:anywhere; }
 dialog.confirm::backdrop { background:rgb(0 0 0 / .5); }
@@ -80,6 +83,9 @@ summary { cursor:pointer; padding:.6rem 0; }
 .filters input, .filters select { width:100%; }
 /* Phones: one compact block per Ahbab or event, so no button is pushed off the screen. */
 @media (max-width:600px) {
+  .aline { flex-wrap:wrap; justify-content:flex-end; }
+  .aline .arow { flex-basis:100%; }
+  .aline .whatsapp { margin:-.3rem 1rem .8rem; }
   .ahbab, .ahbab tbody, .events, .events tbody { display:block; }
   .ahbab thead, .events thead { display:none; }
   .ahbab tr { display:grid; grid-template-columns:auto 1fr auto; column-gap:.5rem; padding:.6rem 0; border-bottom:1px solid var(--line); }

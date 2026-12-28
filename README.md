@@ -44,6 +44,6 @@ npm run dev
 ## Notes
 - All database access happens on the server with the secret key, and row level security blocks the public API.
 - All admins have the same access.
-- After a registration, "Send WhatsApp" opens WhatsApp on the admin's own device with a message ready to send. The wording is in `lib/whatsapp.ts`; **Settings** turns it on or off for all admins.
+- On an event's page, the WhatsApp button next to each Ahbab in the event opens WhatsApp on the admin's own device with a message ready to send. The wording is in `lib/whatsapp.ts`; **Settings** turns it on or off for all admins.
 - Registration questions live in `lib/fields.ts`. The highlighted name, mobile number and address part of the form is `app/ahbab/ContactFields.tsx`.
 - "Coming regularly" (present on at least half of the event's days so far) is defined in `lib/stats.ts`.
