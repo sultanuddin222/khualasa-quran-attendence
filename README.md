@@ -28,7 +28,7 @@ A mobile-friendly attendance web app for Tanzeem Khulasa Quran classes. Built wi
 ### 3. Start using it
 1. **Events → + Create Event**: name, start and end date, and optional details.
 2. **+ New registration**: register an Ahbab and tick their event(s), or add people from the event page. Opened from an event, the registration date is limited to the event's days and the person is marked Present for that day.
-3. **Attendance**: pick the event and day, then tap Present.
+3. **Attendance**: pick the event and day, then tap Present. The event page exports it to Excel or CSV, with a column for each day.
 4. **Ahbab**: search and filter by event, gender, age, registration date or address, then export the result to Excel or CSV.
 
 ### Updating an older database
@@ -46,4 +46,4 @@ npm run dev
 - All admins have the same access.
 - On an event's page, the WhatsApp button next to each Ahbab in the event opens WhatsApp on the admin's own device with a message ready to send. The wording is in `lib/whatsapp.ts`; **Settings** turns it on or off for all admins.
 - Registration questions live in `lib/fields.ts`. The highlighted name, mobile number and address part of the form is `app/ahbab/ContactFields.tsx`.
-- "Coming regularly" (present on at least half of the event's days so far) is defined in `lib/stats.ts`.
+- "Coming regularly" (present on every day the event was held so far) is defined in `lib/stats.ts`.

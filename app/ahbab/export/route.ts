@@ -1,7 +1,8 @@
 import { findAhbab } from "@/lib/ahbab";
 import { getSession } from "@/lib/auth";
-import { toCsv, toXlsx } from "@/lib/exportAhbab";
+import { AHBAB_COLUMNS } from "@/lib/exportAhbab";
 import { readFilters } from "@/lib/filters";
+import { download } from "@/lib/sheet";
 import { today } from "@/lib/util";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +18,5 @@ export async function POST(req: Request) {
   const eventName = new Map(events.map((e) => [e.id, e.name]));
   const people = found.filter((a) => !ids.size || ids.has(a.id))
     .map((a) => ({ ...a, events: (eventIds.get(a.id) || []).map((id) => eventName.get(id) || "").filter(Boolean) }));
-  const csv = form.get("format") === "csv";
-  const body = csv ? toCsv(people) : new Uint8Array(await toXlsx(people));
-  return new Response(body, {
-    headers: {
-      "Content-Type": csv ? "text/csv; charset=utf-8" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="ahbab-${today()}.${csv ? "csv" : "xlsx"}"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return download(`ahbab-${today()}`, form.get("format") === "csv", "Ahbab", AHBAB_COLUMNS, people);
 }

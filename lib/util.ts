@@ -12,3 +12,8 @@ export const clampDay = (day: string | undefined, start: string, end: string) =>
   const d = day || today();
   return d < start ? start : d > end ? end : d;
 };
+// 2026-12-28 as "Mon 28 Dec".
+export const dayLabel = (day: string) => {
+  const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...o }).format(new Date(day + "T00:00:00Z"));
+  return `${part({ weekday: "short" })} ${part({ day: "numeric" })} ${part({ month: "short" })}`;
+};
